@@ -4,7 +4,6 @@ import { directions, makeMaze, questionCount } from './rules.js';
 export function setupMaze(screen) {
   const root = screen.querySelector('#maze');
   const board = root.querySelector('.maze-board');
-  const controls = root.querySelector('.maze-controls');
   const status = root.querySelector('.maze-status');
   const reset = root.querySelector('.maze-reset');
   const feedback = root.querySelector('.puzzle-feedback');
@@ -13,15 +12,13 @@ export function setupMaze(screen) {
 
   function paint() {
     const playing = run.answering();
+    const neighbors = Object.values(maze.passages[current]);
     for (const [index, tile] of [...board.children].entries()) {
       tile.classList.toggle('visited', visited.has(index));
       tile.classList.toggle('current', index === current);
+      tile.disabled = !playing || !neighbors.includes(index);
     }
     status.textContent = steps + '번 이동 · ' + (Math.floor(current / maze.width) + 1) + '행 ' + (current % maze.width + 1) + '열';
-    for (const button of controls.querySelectorAll('[data-direction]')) {
-      const blocked = maze.passages[current][button.dataset.direction] === undefined;
-      button.setAttribute('aria-disabled', String(!playing || blocked));
-    }
     reset.disabled = !playing || steps === 0;
   }
 
@@ -41,7 +38,10 @@ export function setupMaze(screen) {
       board.style.setProperty('--rows', maze.height);
       board.setAttribute('aria-label', maze.height + '행 ' + maze.width + '열 미로. 출구는 오른쪽 아래');
       board.replaceChildren(...maze.passages.map((links, index) => {
-        const tile = document.createElement('span');
+        const tile = document.createElement('button');
+        tile.type = 'button';
+        tile.setAttribute('aria-label', (Math.floor(index / maze.width) + 1) + '행 ' + (index % maze.width + 1) + '열' +
+          (index === maze.exit ? ' 출구' : index === maze.start ? ' 출발점' : ''));
         tile.dataset.cell = index;
         for (const dir of directions) tile.classList.toggle('wall-' + dir.name, links[dir.name] === undefined);
         if (index === maze.start) tile.classList.add('maze-start');
@@ -78,21 +78,14 @@ export function setupMaze(screen) {
 
   board.addEventListener('click', event => {
     const tile = event.target.closest('[data-cell]');
-    if (tile) move(Number(tile.dataset.cell));
-  });
-  controls.addEventListener('click', event => {
-    const button = event.target.closest('[data-direction]');
-    if (button && run.answering()) move(maze.passages[current][button.dataset.direction]);
-  });
-  screen.addEventListener('keydown', event => {
-    if (!run.answering() || !playable || event.altKey || event.ctrlKey || event.metaKey) return;
-    const direction = directions.find(item => item.key === event.key);
-    if (!direction) return;
-    event.preventDefault();
-    move(maze.passages[current][direction.name]);
+    if (!tile || tile.disabled) return;
+    move(Number(tile.dataset.cell));
+    if (event.detail === 0 && run.answering()) {
+      board.querySelector('button:enabled')?.focus({ preventScroll: true });
+    }
   });
   reset.addEventListener('click', () => {
-    if (!run.answering()) return;
+    if (!run.answering() || !playable) return;
     resetPosition();
     board.focus({ preventScroll: true });
   });

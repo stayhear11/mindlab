@@ -172,15 +172,9 @@
         </div>
         <div id="maze" hidden>
           <div class="maze-stage">
-            <div class="maze-board" role="group" tabindex="0"></div>
+            <div class="maze-board" role="group" tabindex="-1"></div>
             <div class="maze-panel">
               <p class="maze-status" aria-live="polite"></p>
-              <div class="maze-controls" role="group" aria-label="이동">
-                <button class="quiet" type="button" data-direction="up" aria-label="위">↑</button>
-                <button class="quiet" type="button" data-direction="left" aria-label="왼쪽">←</button>
-                <button class="quiet" type="button" data-direction="down" aria-label="아래">↓</button>
-                <button class="quiet" type="button" data-direction="right" aria-label="오른쪽">→</button>
-              </div>
               <button class="quiet maze-reset" type="button">출발점으로</button>
             </div>
           </div>

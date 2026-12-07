@@ -126,7 +126,7 @@ const games = [
     name: '메이즈', english: 'Maze', icon: '⊞', description: '출구까지 최단 경로 찾기', color: 'blue',
     screen: soloScreen, game: setupMaze(solo), orientation: 'landscape',
     help: [
-      '왼쪽 위에서 깃발까지 이동하세요. 통로로 연결된 옆 칸을 누르거나 방향 버튼 또는 키보드 방향키를 사용하세요.',
+      '왼쪽 위에서 깃발까지 이동하세요. 통로로 연결된 옆 타일을 눌러 한 칸씩 이동하세요.',
       '가장 적은 이동 횟수로 도착하면 1점이에요. 더 많이 이동했다면 최단 경로를 보라색으로 보여줘요.',
       '출발점으로 버튼을 누르면 같은 미로를 처음부터 시도할 수 있어요. 시간 제한 없이 총 6문제를 풉니다.'
     ]

@@ -1,10 +1,10 @@
 import { shuffle } from '../../shared/puzzle-run.js';
 
 export const directions = [
-  {name: 'up', key: 'ArrowUp', opposite: 'down', dx: 0, dy: -1},
-  {name: 'right', key: 'ArrowRight', opposite: 'left', dx: 1, dy: 0},
-  {name: 'down', key: 'ArrowDown', opposite: 'up', dx: 0, dy: 1},
-  {name: 'left', key: 'ArrowLeft', opposite: 'right', dx: -1, dy: 0}
+  {name: 'up', opposite: 'down', dx: 0, dy: -1},
+  {name: 'right', opposite: 'left', dx: 1, dy: 0},
+  {name: 'down', opposite: 'up', dx: 0, dy: 1},
+  {name: 'left', opposite: 'right', dx: -1, dy: 0}
 ];
 const rounds = [[5, 4, 3], [5, 5, 4], [6, 5, 4], [7, 5, 5], [7, 6, 6], [8, 6, 7]];
 export const questionCount = rounds.length;
