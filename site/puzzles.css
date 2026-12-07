@@ -379,3 +379,6 @@
 .maze-reset { min-height: 36px; padding: 6px 10px; }
 .mirror-axis[data-axis="both"]::before { content: '↔↕'; }
 .puzzle-meta { flex-wrap: wrap; }
+
+#solo-clock { min-width: 3ch; text-align: end; }
+#solo-clock.urgent { color: #a52132; }
