@@ -1,0 +1,140 @@
+#solo {
+  --puzzle-ink: #1c4f8a;
+  --puzzle-soft: #edf5ff;
+  --puzzle-edge: #ccdff5;
+  margin-inline: auto;
+  padding: max(12px, env(safe-area-inset-top)) env(safe-area-inset-right)
+    max(12px, env(safe-area-inset-bottom)) env(safe-area-inset-left);
+}
+#solo[data-game="recall"] {
+  --puzzle-ink: #744508;
+  --puzzle-soft: #fff3d4;
+  --puzzle-edge: #efd398;
+}
+#solo[data-game="recall"] .rotate-device { transform: rotate(76deg); }
+#solo-icon {
+  color: var(--puzzle-ink);
+  background: var(--puzzle-soft);
+  border: 1px solid var(--puzzle-edge);
+}
+#solo .game-nav button { justify-self: start; }
+#solo .game-nav #solo-help { justify-self: end; }
+#solo .primary { background: var(--puzzle-ink); }
+#solo .primary:disabled { background: #eeebf4; color: #6e667f; }
+#solo .primary:not(:disabled):hover { filter: brightness(.9); }
+
+.solo-layout {
+  width: min(100%, 760px);
+  margin-inline: auto;
+  padding: clamp(14px, 3vmin, 26px);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--panel);
+}
+#solo[data-game="recall"] .solo-layout { max-width: 460px; }
+.puzzle-header { display: grid; gap: 7px; }
+.puzzle-header h2 {
+  font-size: clamp(1.23rem, 4.5vmin, 1.65rem);
+  letter-spacing: -.045em;
+}
+.puzzle-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: .86rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+  color: var(--puzzle-ink);
+}
+.puzzle-hint { min-height: 1.5em; margin-block: 5px 12px; color: var(--muted); font-size: .88rem; }
+.puzzle-actions { display: grid; min-height: 48px; margin-top: 13px; }
+
+.recall-board {
+  display: grid;
+  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+  gap: clamp(5px, 1.8vw, 9px);
+  width: min(100%, 380px);
+  margin-inline: auto;
+}
+.recall-board button {
+  padding: 0;
+  aspect-ratio: 1;
+  border: 1px solid #e0d9cb;
+  border-radius: 12px;
+  background: #f2efe8;
+  color: var(--puzzle-ink);
+  font-weight: 850;
+  font-size: clamp(1.1rem, 5vw, 1.7rem);
+}
+.recall-board button.lit {
+  background: #ffd36b;
+  border-color: #a76305;
+  box-shadow: inset 0 0 0 2px #ad680c40;
+}
+.recall-board button[aria-pressed="true"]:not(:disabled) {
+  background: var(--puzzle-soft);
+  border-color: var(--puzzle-ink);
+  box-shadow: inset 0 0 0 2px var(--puzzle-ink);
+}
+.recall-board button[aria-pressed="true"]:not(:disabled)::after { content: "✓"; }
+.recall-board button.miss { color: #744508; background: #fff3d4; border-color: #bc8a37; }
+#solo .hit { color: #125139; background: #d3f0df; border-color: #70b892; }
+#solo .wrong { color: #852e3e; background: #f9dce1; border-color: #da8c9a; }
+
+.sequence-row, .sequence-options {
+  display: grid;
+  gap: clamp(5px, 1.4vw, 12px);
+  font-variant-numeric: tabular-nums;
+}
+.sequence-row {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  margin: 12px 0;
+  padding: 0;
+  list-style: none;
+}
+.sequence-row li {
+  display: grid;
+  place-items: center;
+  min-height: clamp(44px, 14dvh, 84px);
+  border: 1px solid var(--puzzle-edge);
+  border-radius: 12px;
+  background: var(--puzzle-soft);
+  color: var(--puzzle-ink);
+  font-weight: 850;
+  font-size: clamp(1.1rem, 4vw, 2rem);
+}
+.sequence-row li:last-child { border-style: dashed; }
+.sequence-options { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.sequence-options button {
+  min-height: 45px;
+  padding-inline: 4px;
+  border: 1px solid transparent;
+  font-size: clamp(1rem, 3.1vw, 1.35rem);
+}
+.sequence-review {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 10px;
+}
+.sequence-feedback { font-size: .91rem; line-height: 1.4; }
+.sequence-review button { flex: 0 0 auto; margin-inline-start: auto; }
+.puzzle-results { display: grid; gap: 10px; margin-top: 14px; }
+#solo-summary { font-size: 1.16rem; font-weight: 800; }
+#solo-best { color: var(--muted); }
+.puzzle-results button { justify-self: start; min-width: 120px; }
+
+@media (orientation: landscape) and (max-height: 520px) {
+  #solo { padding-top: max(7px, env(safe-area-inset-top)); }
+  .solo-layout { padding: 11px; }
+  .sequence-row { margin-block: 8px; }
+  .sequence-review { margin-top: 8px; }
+}
+
+@media (orientation: landscape) {
+  #solo[data-game="recall"] .game-start-screen, #solo[data-game="recall"] .solo-layout { display: none; }
+}
+@media (orientation: portrait) {
+  #solo[data-game="sequence"] .game-start-screen, #solo[data-game="sequence"] .solo-layout { display: none; }
+}
