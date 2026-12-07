@@ -135,10 +135,17 @@ const games = [
 
 let session;
 
-function openGame(entry, opener) {
+function openGame(entry, opener, { fromHistory = false } = {}) {
   if (!entry.game) {
     popup(entry.name, '미구현');
     return;
+  }
+  if (!fromHistory) {
+    armBack();
+    history.pushState({
+      ...history.state,
+      [backKey]: { hasPreviousPage, game: entry.english },
+    }, '', '#game=' + entry.english.toLowerCase());
   }
   const {screen, game, orientation} = entry;
   const current = {entry, opener, started: false, ready: false};
@@ -167,6 +174,7 @@ function openGame(entry, opener) {
   });
 }
 
+const gameButtons = new Map();
 for (const entry of games) {
   const {name, english, icon, description, color} = entry;
   const button = document.createElement('button');
@@ -176,6 +184,7 @@ for (const entry of games) {
     <span class="card-text"><strong>${name}</strong><small>${english}</small><span>${description}</span></span>
     <span class="chevron" aria-hidden="true"></span>`;
   button.addEventListener('click', () => openGame(entry, button));
+  gameButtons.set(english, { entry, button });
   select('games').append(button);
 }
 
@@ -184,7 +193,12 @@ async function goBackFromGame() {
   const current = session;
   const {game, screen} = current.entry;
   const message = game.active() ? '진행 중인 게임이 종료됩니다.' : '게임 목록으로 돌아갑니다.';
-  if (!await popup('뒤로 돌아가겠어요?', message, '돌아가기', '계속 플레이')) return;
+  const confirmed = await popup('뒤로 돌아가겠어요?', message, '돌아가기', '계속 플레이');
+  const atGameEntry = history.state?.[backKey]?.game === current.entry.english;
+  if (!confirmed) {
+    if (!atGameEntry) history.forward();
+    return;
+  }
   clearTimeout(current.countdown?.timer);
   select('solo-countdown').hidden = true;
   game.stop();
@@ -194,16 +208,20 @@ async function goBackFromGame() {
   home.hidden = false;
   session = null;
   current.opener.focus();
-  applyPwaUpdate();
+  if (atGameEntry) history.back();
+  else applyPwaUpdate();
 }
 
-// Keep one same-document history entry for the device/browser Back action.
+// Keep the exit confirmation entry separate from player-initiated game navigation.
 const backKey = 'mindlabBack';
 const initialState = history.state;
+const linkedGame = location.hash.match(/^#game=([a-z]+)$/)?.[1];
 const hasPreviousPage = initialState?.[backKey]?.hasPreviousPage ?? history.length > 1;
 function armBack() {
   if (!history.state?.[backKey]) {
-    history.pushState({ ...history.state, [backKey]: { hasPreviousPage } }, '');
+    const url = new URL(location.href);
+    if (url.hash.startsWith('#game=')) url.hash = '';
+    history.pushState({ ...history.state, [backKey]: { hasPreviousPage } }, '', url);
   }
 }
 armBack();
@@ -211,7 +229,6 @@ armBack();
 const exitScreen = select('exit-screen');
 const exitButton = select('exit');
 let exiting = false;
-let restoringBack = false;
 
 async function confirmExit() {
   if (exiting || dialog.open) return;
@@ -241,15 +258,30 @@ select('reopen').addEventListener('click', () => {
 });
 
 window.addEventListener('popstate', () => {
-  if (exiting || history.state?.[backKey] || restoringBack) return;
-  restoringBack = true;
-  window.addEventListener('popstate', restoreComplete, { once: true });
-  history.forward();
+  if (exiting) return;
+  const route = history.state?.[backKey];
+  if (route?.game) {
+    restoreGame(route.game);
+  } else if (session) {
+    if (dialog.open) {
+      dialog.close('cancel');
+      history.forward();
+    } else {
+      goBackFromGame();
+    }
+  } else if (route) {
+    applyPwaUpdate();
+  } else {
+    history.forward();
+    handleBackRequest();
+  }
 });
 
-function restoreComplete() {
-  restoringBack = false;
-  handleBackRequest();
+function restoreGame(name) {
+  const target = gameButtons.get(name);
+  if (target && !session && !dialog.open) {
+    openGame(target.entry, target.button, { fromHistory: true });
+  }
 }
 
 function handleBackRequest() {
@@ -342,5 +374,12 @@ intro.addEventListener('animationend', event => {
   if (event.target === intro) intro.remove();
 });
 setTimeout(() => intro.remove(), 3000);
-const applyPwaUpdate = setupPwa(popup, () => !home.hidden && !dialog.open);
+const applyPwaUpdate = setupPwa(popup, () => !home.hidden && !dialog.open && !history.state?.[backKey]?.game);
 dialog.addEventListener('close', applyPwaUpdate);
+
+if (initialState?.[backKey]?.game) {
+  restoreGame(initialState[backKey].game);
+} else if (linkedGame) {
+  const entry = games.find(game => game.english.toLowerCase() === linkedGame);
+  if (entry) openGame(entry, gameButtons.get(entry.english).button);
+}
