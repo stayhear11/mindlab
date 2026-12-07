@@ -3,7 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#101827">
+  <meta name="theme-color" content="#17142b">
+  <meta name="apple-mobile-web-app-capable" content="yes">
   <title>마인드랩</title>
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./assets/icon-192.png">
@@ -12,13 +13,68 @@
   <script type="module" src="./app.js"></script>
 </head>
 <body>
+  <div class="intro" id="intro" aria-hidden="true">
+    <div class="intro-mark"><i></i><i></i><i></i><i></i><span></span><span></span></div>
+    <strong>마인드랩</strong>
+    <span class="intro-line"></span>
+  </div>
+  <header class="site-header">
+    <a class="brand" href="./"><span aria-hidden="true">=</span> 마인드랩</a>
+    <button id="install" class="install">↓ 앱 설치</button>
+  </header>
   <main>
-    <img src="./assets/icon-192.png" alt="" width="80" height="80">
-    <h1>마인드랩</h1>
-    <p>매일 즐기는 두뇌 실험실</p>
-    <p>게임 준비 중</p>
-    <button id="update" hidden>새 버전 적용</button>
-    <small id="version" aria-live="polite"></small>
+    <div id="home">
+      <section class="hero">
+        <div>
+          <h1>생각을<br>플레이하다<span>.</span></h1>
+          <p>일곱 가지 두뇌 퍼즐, 마인드랩</p>
+          <button class="primary" id="play">이퀄 플레이 <span class="chevron" aria-hidden="true"></span></button>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <i></i><i></i><i></i>
+          <span class="art-add">+</span><span class="art-equal">=</span>
+          <span class="art-times">×</span><span class="art-divide">÷</span>
+        </div>
+      </section>
+      <section class="catalog" aria-labelledby="catalog-title">
+        <h2 id="catalog-title">게임 목록</h2>
+        <div class="game-grid" id="games"></div>
+      </section>
+    </div>
+    <section id="equal" aria-labelledby="equal-title" hidden>
+      <nav class="game-nav"><button id="back" class="quiet">← 게임 목록</button><button id="how-to" class="quiet">게임 방법</button></nav>
+      <div class="game-heading"><span aria-hidden="true">=</span><div><h1 id="equal-title" tabindex="-1">이퀄</h1><p>AI 1:1 대결</p></div></div>
+      <div class="match">
+        <div class="match-top">
+          <div><p id="round"></p><h2 id="phase" tabindex="-1"></h2></div>
+          <output id="clock" aria-live="off" aria-label="남은 시간">1:00</output>
+        </div>
+        <div class="time-track" aria-hidden="true"><div id="time-bar"></div></div>
+        <p id="instruction" class="instruction" aria-live="polite"></p>
+        <div id="editor">
+          <div id="board" class="tiles board" aria-label="배치할 칸"></div>
+          <div id="palette" class="palette" aria-label="사용할 숫자와 기호"></div>
+          <div class="editor-actions"><button id="clear" class="quiet">비우기</button><button id="submit" class="primary" disabled>제출</button></div>
+        </div>
+        <div id="feedback" hidden>
+          <div id="result"></div>
+          <button id="next" class="primary" hidden>다음 추측</button>
+          <button id="again" class="primary" hidden>다시 대결</button>
+        </div>
+      </div>
+      <section id="history" class="history" hidden>
+        <div class="history-head"><h2>라운드 기록</h2><div class="legend"><span>자리 일치</span><span>기호 일치</span><span>없음</span></div></div>
+        <div id="rounds"></div>
+      </section>
+    </section>
   </main>
+  <footer><small id="version"></small><button id="update" class="quiet" hidden>새 버전 적용</button></footer>
+  <dialog id="dialog">
+    <form method="dialog">
+      <h2 id="dialog-title"></h2>
+      <div id="dialog-copy"></div>
+      <div class="dialog-actions"><button class="quiet" value="cancel" id="dialog-cancel" hidden>계속 플레이</button><button class="primary" value="ok" id="dialog-ok">확인</button></div>
+    </form>
+  </dialog>
 </body>
 </html>

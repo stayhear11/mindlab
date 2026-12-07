@@ -1,0 +1,320 @@
+import { symbols, isEquation, createSecret, createOpponent, grade } from './rules.js';
+
+const roundTime = 60_000;
+const labels = { correct: '자리 일치', present: '기호 일치', absent: '없음' };
+const symbolNames = { '+': '더하기', '×': '곱하기', '÷': '나누기', '-': '빼기', '^': '거듭제곱', '=': '등호' };
+
+export function setupEqual() {
+  const byId = id => document.getElementById(id);
+  const board = byId('board');
+  const palette = byId('palette');
+  const submit = byId('submit');
+  const clear = byId('clear');
+  const editor = byId('editor');
+  const feedback = byId('feedback');
+  const phaseLabel = byId('phase');
+  const next = byId('next');
+  const again = byId('again');
+  const instruction = byId('instruction');
+  const clock = byId('clock');
+  const bar = byId('time-bar');
+
+  let phase = 'idle';
+  let length, tiles, secret, opponent, playerSecret, playerMove, aiMove;
+  let round, deadline, aiDue, timer, selected, drag, suppressClick, submittedAt;
+
+  function setClock(milliseconds) {
+    const seconds = Math.ceil(milliseconds / 1000);
+    clock.value = Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');
+    clock.classList.toggle('urgent', seconds <= 10);
+    bar.style.width = (milliseconds / roundTime * 100) + '%';
+  }
+
+  function tileButton() {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'tile';
+    return button;
+  }
+
+  for (const value of symbols) {
+    const button = tileButton();
+    button.dataset.symbol = value;
+    button.textContent = value;
+    button.setAttribute('aria-label', symbolNames[value] ?? value);
+    palette.append(button);
+  }
+
+  function renderTiles() {
+    tiles.forEach((value, index) => {
+      const button = board.children[index];
+      button.textContent = value || '·';
+      button.classList.toggle('filled', Boolean(value));
+      button.setAttribute('aria-label', (index + 1) + '번 칸, ' + (symbolNames[value] ?? value ?? '빈칸'));
+      button.setAttribute('aria-pressed', String(selected === index));
+    });
+    for (const button of palette.children) {
+      const value = button.dataset.symbol;
+      const disabled = phase === 'compose' && tiles.includes(value);
+      if (disabled && document.activeElement === button) {
+        board.children[tiles.indexOf(value)].focus({ preventScroll: true });
+      }
+      button.disabled = disabled;
+      button.setAttribute('aria-pressed', String(selected === value));
+    }
+    submit.disabled = phase === 'compose' ? !isEquation(tiles) : !tiles.every(Boolean);
+    clear.disabled = !tiles.some(Boolean);
+  }
+
+  function startPhase(which) {
+    phase = which;
+    tiles = Array(length).fill(null);
+    board.style.setProperty('--count', length);
+    board.replaceChildren(...tiles.map((_, index) => {
+      const button = tileButton();
+      button.classList.add('slot');
+      button.dataset.slot = index;
+      return button;
+    }));
+    selected = null;
+    playerMove = null;
+    aiMove = null;
+    submittedAt = null;
+    const now = Date.now();
+    deadline = now + roundTime;
+    aiDue = now + 2400 + Math.random() * 3600;
+    byId('round').textContent = length + '칸 · ' + (phase === 'compose' ? '준비' : round + '라운드');
+    phaseLabel.textContent = phase === 'compose' ? '내 등식 만들기' : 'AI의 등식 추측하기';
+    instruction.textContent = phase === 'compose'
+      ? '=를 포함해 모든 칸에 서로 다른 타일을 놓고 등식을 완성하세요.'
+      : 'AI가 만든 등식을 맞혀 보세요. 같은 타일을 여러 번 쓸 수 있어요.';
+    editor.hidden = false;
+    feedback.hidden = true;
+    clock.hidden = false;
+    bar.parentElement.hidden = false;
+    setClock(roundTime);
+    renderTiles();
+    clearInterval(timer);
+    timer = setInterval(tick, 125);
+  }
+
+  function tick() {
+    if (phase !== 'compose' && phase !== 'guess') return;
+    const now = Date.now();
+    if (!aiMove && now >= aiDue) aiMove = phase === 'compose' ? secret : opponent.guess();
+    if (playerMove && aiMove) {
+      if (phase === 'compose') {
+        playerSecret = playerMove;
+        startPhase('guess');
+        phaseLabel.focus();
+      } else reveal();
+      return;
+    }
+    if (now >= deadline) {
+      setClock(0);
+      finish('패배', '제한 시간 안에 제출하지 못했어요.');
+      return;
+    }
+    setClock(deadline - (submittedAt ?? now));
+  }
+
+  function scoreRow(guess, colors) {
+    const row = document.createElement('div');
+    row.className = 'tiles score-row';
+    row.style.setProperty('--count', length);
+    for (const [index, tile] of guess.entries()) {
+      const cell = document.createElement('span');
+      const color = colors?.[index];
+      cell.className = 'tile ' + (color ?? 'filled');
+      cell.textContent = tile;
+      if (color) cell.setAttribute('aria-label', tile + ', ' + labels[color]);
+      row.append(cell);
+    }
+    return row;
+  }
+
+  function appendHistory(mine, theirs) {
+    const entry = document.createElement('article');
+    const heading = document.createElement('h3');
+    heading.textContent = round + '라운드';
+    entry.append(heading);
+    for (const [name, guess, colors] of [['나', playerMove, mine], ['AI', aiMove, theirs]]) {
+      const label = document.createElement('p');
+      label.textContent = name;
+      entry.append(label, scoreRow(guess, colors));
+    }
+    byId('history').hidden = false;
+    byId('rounds').prepend(entry);
+  }
+
+  function showFeedback() {
+    endDrag();
+    clearInterval(timer);
+    editor.hidden = true;
+    feedback.hidden = false;
+    clock.hidden = true;
+    bar.parentElement.hidden = true;
+    byId('result').replaceChildren();
+  }
+
+  function reveal() {
+    const mine = grade(playerMove, secret);
+    const theirs = grade(aiMove, playerSecret);
+    opponent.observe(aiMove, theirs);
+    appendHistory(mine, theirs);
+    const count = colors => colors.filter(color => color === 'correct').length;
+    const wins = count(mine) === length;
+    const loses = count(theirs) === length;
+    if (wins || loses) {
+      if (wins && loses) finish('무승부', '같은 라운드에 둘 다 등식을 맞혔어요.');
+      else if (wins) finish('승리', 'AI의 등식을 모두 맞혔어요.');
+      else finish('패배', 'AI가 먼저 내 등식을 맞혔어요.');
+      return;
+    }
+    phase = 'reveal';
+    showFeedback();
+    phaseLabel.textContent = '채점 결과';
+    instruction.textContent = '자리 일치 · 나 ' + count(mine) + '/' + length + '칸 · AI ' + count(theirs) + '/' + length + '칸';
+    const latest = byId('rounds').firstElementChild.cloneNode(true);
+    latest.firstElementChild.remove();
+    byId('result').append(latest);
+    next.hidden = false;
+    again.hidden = true;
+    next.focus();
+  }
+
+  function finish(title, message) {
+    phase = 'finished';
+    showFeedback();
+    phaseLabel.textContent = title;
+    instruction.textContent = message;
+    const label = document.createElement('p');
+    label.textContent = 'AI의 등식';
+    byId('result').append(label, scoreRow(secret));
+    next.hidden = true;
+    again.hidden = false;
+    again.focus();
+  }
+
+  function place(source, target) {
+    if (playerMove || (phase !== 'compose' && phase !== 'guess')) return;
+    if (typeof source === 'number') {
+      if (target === null) tiles[source] = null;
+      else [tiles[source], tiles[target]] = [tiles[target], tiles[source]];
+    } else if (target !== null && (phase !== 'compose' || !tiles.includes(source))) {
+      tiles[target] = source;
+    }
+    selected = null;
+    renderTiles();
+  }
+
+  function sourceOf(button) {
+    return button.dataset.slot === undefined ? button.dataset.symbol : Number(button.dataset.slot);
+  }
+
+  editor.addEventListener('click', event => {
+    const button = event.target.closest('.tile');
+    if (!button || (suppressClick && event.detail > 0)) return;
+    const source = sourceOf(button);
+    if (typeof source === 'string') {
+      if (typeof selected === 'number') place(source, selected);
+      else {
+        const empty = tiles.indexOf(null);
+        if (empty >= 0) place(source, empty);
+        else { selected = source; renderTiles(); }
+      }
+    } else if (selected === source) place(source, null);
+    else if (selected !== null) place(selected, source);
+    else { selected = source; renderTiles(); }
+  });
+  board.addEventListener('keydown', event => {
+    if (event.key === 'Backspace' || event.key === 'Delete') {
+      const slot = event.target.closest('[data-slot]');
+      if (slot) { event.preventDefault(); place(Number(slot.dataset.slot), null); }
+    }
+  });
+
+  function endDrag() {
+    drag?.ghost?.remove();
+    drag?.target?.classList.remove('drop-target');
+    drag?.button.classList.remove('dragging');
+    palette.classList.remove('drop-target');
+    drag = null;
+  }
+
+  editor.addEventListener('pointerdown', event => {
+    if (!event.isPrimary || event.button !== 0 || drag) return;
+    suppressClick = false;
+    const button = event.target.closest('.tile');
+    if (!button || button.disabled || (button.classList.contains('slot') && !button.classList.contains('filled'))) return;
+    drag = { id: event.pointerId, x: event.clientX, y: event.clientY, button, source: sourceOf(button) };
+    // Capture on the tile so a stationary touch keeps its ordinary click behavior.
+    button.setPointerCapture(event.pointerId);
+  });
+
+  editor.addEventListener('pointermove', event => {
+    if (!drag || drag.id !== event.pointerId) return;
+    if (!drag.ghost) {
+      if (Math.hypot(event.clientX - drag.x, event.clientY - drag.y) < 6) return;
+      suppressClick = true;
+      drag.ghost = document.createElement('span');
+      drag.ghost.className = 'tile ghost';
+      drag.ghost.textContent = drag.button.textContent;
+      drag.button.classList.add('dragging');
+      document.body.append(drag.ghost);
+    }
+    const hit = document.elementFromPoint(event.clientX, event.clientY);
+    drag.target?.classList.remove('drop-target');
+    drag.target = hit?.closest('.slot');
+    drag.target?.classList.add('drop-target');
+    palette.classList.toggle('drop-target', typeof drag.source === 'number' && Boolean(hit?.closest('#palette')));
+    drag.ghost.style.left = event.clientX + 'px';
+    drag.ghost.style.top = event.clientY + 'px';
+  });
+
+  editor.addEventListener('pointerup', event => {
+    if (!drag || drag.id !== event.pointerId) return;
+    const hit = drag.ghost && document.elementFromPoint(event.clientX, event.clientY);
+    const slot = hit?.closest('.slot');
+    const source = drag.source;
+    endDrag();
+    if (slot) place(source, Number(slot.dataset.slot));
+    else if (hit?.closest('#palette') && typeof source === 'number') place(source, null);
+  });
+  for (const type of ['pointercancel', 'lostpointercapture']) {
+    editor.addEventListener(type, event => { if (drag?.id === event.pointerId) endDrag(); });
+  }
+
+  clear.addEventListener('click', () => { tiles.fill(null); selected = null; renderTiles(); });
+  submit.addEventListener('click', () => {
+    const now = Date.now();
+    if (now >= deadline) { tick(); return; }
+    if (submit.disabled || playerMove) return;
+    endDrag();
+    playerMove = [...tiles];
+    submittedAt = now;
+    editor.hidden = true;
+    instruction.textContent = '제출 완료 · AI의 제출을 기다리는 중';
+    phaseLabel.focus();
+    tick();
+  });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
+  next.addEventListener('click', () => { round++; startPhase('guess'); phaseLabel.focus(); });
+  again.addEventListener('click', () => { start(); phaseLabel.focus(); });
+
+  function start() {
+    length = 6 + Math.floor(Math.random() * 4);
+    secret = createSecret(length);
+    opponent = createOpponent(length);
+    round = 1;
+    byId('rounds').replaceChildren();
+    byId('history').hidden = true;
+    startPhase('compose');
+  }
+
+  return {
+    start,
+    stop() { endDrag(); clearInterval(timer); phase = 'idle'; },
+    active() { return phase !== 'idle' && phase !== 'finished'; },
+  };
+}
