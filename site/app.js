@@ -3,7 +3,7 @@ const update = document.querySelector('#update');
 try {
   const response = await fetch('./version.json');
   if (!response.ok) throw new Error('version unavailable');
-  version.textContent = 'v' + (await response.json()).version;
+  version.textContent = `v${(await response.json()).version}`;
 } catch { version.textContent = '버전 확인 불가'; }
 if ('serviceWorker' in navigator) {
   try {
