@@ -1,0 +1,7 @@
+:root { color-scheme: dark; font-family: system-ui, sans-serif; background: #101827; color: #edf5f4; }
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100svh; display: grid; place-items: center; padding: max(24px, env(safe-area-inset-top)) 24px max(24px, env(safe-area-inset-bottom)); }
+main { display: grid; gap: 12px; text-align: center; justify-items: center; }
+h1, p { margin: 0; }
+small { color: #a0b3c5; }
+button { font: inherit; color: #101827; background: #85efcb; border: 0; border-radius: 10px; padding: 12px 18px; }
