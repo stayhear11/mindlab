@@ -1,4 +1,4 @@
-export function createScoreboard(screen, gameId, total) {
+export function createScoreboard(screen, gameId, rounds) {
   const progress = screen.querySelector('#solo-progress');
   const scoreLabel = screen.querySelector('#solo-score');
   const results = screen.querySelector('#solo-results');
@@ -6,7 +6,7 @@ export function createScoreboard(screen, gameId, total) {
   const bestLabel = screen.querySelector('#solo-best');
   const prefix = 'mindlab:' + gameId + ':best';
   let key = prefix;
-  let score = 0;
+  let score = 0, total;
   const bestByLevel = new Map();
   let best;
 
@@ -19,12 +19,16 @@ export function createScoreboard(screen, gameId, total) {
 
   return {
     reset(level = 'Normal') {
+      total = typeof rounds === 'number' ? rounds : rounds[level];
       key = level === 'Normal' ? prefix : prefix + ':' + level.toLowerCase();
+      // Different round totals need comparable high scores. Preserve the old records.
+      if (typeof rounds !== 'number' && level !== 'Normal') key += ':' + total;
       best = bestByLevel.get(key) ?? 0;
       loadBest();
       score = 0;
       scoreLabel.textContent = '0점';
       results.hidden = true;
+      return total;
     },
     showRound(number) { progress.textContent = number + ' / ' + total; },
     award() { scoreLabel.textContent = ++score + '점'; },

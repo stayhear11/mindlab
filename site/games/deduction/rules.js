@@ -1,7 +1,6 @@
 import { shuffle } from '../../shared/puzzle-run.js';
 
 const names = ['하루', '소라', '유나', '준호', '다온', '민재', '보라', '시온'];
-export const questionCount = 8;
 
 function permutations(names) {
   if (!names.length) return [[]];
@@ -10,17 +9,18 @@ function permutations(names) {
 }
 
 export function makeQuestion(index, level = 'Normal') {
-  const count = level === 'Easy' ? 3 : level === 'Hard' ? (index < 4 ? 5 : 6) : index < 2 ? 3 : 4;
+  const count = level === 'Easy' ? 3 : level === 'Hard' ? (index < 4 ? 6 : 7) : index < 2 ? 3 : 4;
   const options = shuffle(names).slice(0, count);
   const answer = shuffle(options);
   const clues = [];
+  const precedenceClues = [];
   for (const [i, name] of answer.entries()) {
     const hasFinalConsonant = (name.charCodeAt(name.length - 1) - 0xac00) % 28 !== 0;
     const subject = name + (hasFinalConsonant ? '은' : '는');
     for (const [j, other] of answer.entries()) {
       if (i === j) continue;
       if (j > i) {
-        clues.push({
+        (level === 'Hard' ? precedenceClues : clues).push({
           text: subject + ' ' + other + '보다 앞에 있어요.',
           matches: order => order.indexOf(name) < order.indexOf(other)
         });
@@ -58,7 +58,7 @@ export function makeQuestion(index, level = 'Normal') {
   const all = permutations(options);
   let remaining = all;
   const selected = [];
-  for (const clue of shuffle(clues)) {
+  for (const clue of [...shuffle(clues), ...shuffle(precedenceClues)]) {
     const next = remaining.filter(clue.matches);
     if (next.length === remaining.length) continue;
     selected.push(clue);

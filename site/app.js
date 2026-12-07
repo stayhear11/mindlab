@@ -1,4 +1,4 @@
-import { difficulties, countdownTime } from './shared/difficulty.js';
+import { difficulties, countdownTime, shortPuzzleRounds } from './shared/difficulty.js';
 import { requireGameOrientation } from './shared/game-orientation.js';
 import { setupPwa } from './shared/pwa.js';
 import { setupEqual } from './games/equal/game.js';
@@ -67,6 +67,8 @@ const soloScreen = {
   orientationTitle: select('solo-orientation-title')
 };
 
+const shortRoundHelp = difficulties.map(level => level + ' ' + shortPuzzleRounds[level] + '라운드').join(' · ');
+
 const games = [
   {
     name: '이퀄', english: 'Equal', icon: '=', description: '숫자와 연산기호를 배치해 등식 완성', color: 'violet',
@@ -84,7 +86,7 @@ const games = [
     help: [
       '빛나는 칸의 위치를 기억하세요. 불이 꺼지면 같은 위치를 순서에 상관없이 선택하세요.',
       '표시된 칸 수만큼 고르고 확인을 누르세요. 선택을 다시 누르면 취소할 수 있어요.',
-      '한 문제의 모든 위치를 맞히면 1점이에요. 총 8문제를 풉니다.'
+      '한 문제의 모든 위치를 맞히면 1점이에요. ' + shortRoundHelp
     ]
   },
   {
@@ -101,7 +103,7 @@ const games = [
     help: [
       '단서를 읽고 사람들을 맨 앞부터 차례대로 배치하세요. 이름을 누르면 첫 빈칸에 들어갑니다.',
       '배치한 이름을 누르면 빼고, 뒤에 있던 이름은 앞으로 당겨져요.',
-      '제한 시간 안에 모든 칸을 채우고 확인을 누르세요. 난이도에 관계없이 문제당 45초이며 총 8문제입니다.'
+      '문제당 45초 안에 모든 칸을 채우고 확인을 누르세요. ' + shortRoundHelp
     ]
   },
   {
@@ -119,7 +121,7 @@ const games = [
     help: [
       '위에 표시된 표적과 모양, 방향, 채움이 모두 같은 기호를 고르세요.',
       '지정된 개수만큼 골라 확인을 누르세요. 선택한 칸을 다시 누르면 취소할 수 있어요.',
-      '시간이 끝나면 그때까지 고른 칸을 채점해요. 8문제를 풀며 격자가 커지고 시간이 줄어들어요.'
+      '시간이 끝나면 그때까지 고른 칸을 채점해요. ' + shortRoundHelp
     ]
   },
   {

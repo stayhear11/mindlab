@@ -1,5 +1,6 @@
+import { shortPuzzleRounds } from '../../shared/difficulty.js';
 import { createPuzzleRun } from '../../shared/puzzle-run.js';
-import { makeQuestion, questionCount } from './rules.js';
+import { makeQuestion } from './rules.js';
 
 export function setupDeduction(screen) {
   const root = screen.querySelector('#deduction');
@@ -24,7 +25,7 @@ export function setupDeduction(screen) {
   }
 
   const run = createPuzzleRun(screen, root, {
-    gameId: 'deduction', name: '디덕션', total: questionCount,
+    gameId: 'deduction', name: '디덕션', total: shortPuzzleRounds,
     roundSeconds: 45,
     onTimeout: () => grade(true),
     render(index, title, level) {

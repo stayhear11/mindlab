@@ -1,8 +1,15 @@
+import { shortPuzzleRounds } from '../../shared/difficulty.js';
 import { createScoreboard } from '../../shared/puzzle-score.js';
 
 const rounds = [
   [3, 3, 2400], [3, 4, 2500], [4, 4, 2600], [4, 5, 2800],
   [4, 6, 3000], [5, 6, 3200], [5, 7, 3400], [5, 8, 3600]
+];
+
+const hardRounds = [
+  [4, 6, 1400], [4, 7, 1500], [5, 7, 1550], [5, 8, 1650],
+  [5, 9, 1750], [6, 9, 1800], [6, 10, 1900], [6, 11, 2000],
+  [7, 12, 2100], [7, 13, 2200]
 ];
 
 export function setupRecall(screen) {
@@ -12,10 +19,10 @@ export function setupRecall(screen) {
   const hint = root.querySelector('.puzzle-hint');
   const confirm = root.querySelector('.recall-confirm');
   const next = root.querySelector('.puzzle-next');
-  const score = createScoreboard(screen, 'recall', rounds.length);
+  const score = createScoreboard(screen, 'recall', shortPuzzleRounds);
   let phase = 'idle';
   let playable = false;
-  let level;
+  let level, roundCount;
   let round, required, remaining, previewStarted, timer;
   let targets, selected;
 
@@ -51,10 +58,9 @@ export function setupRecall(screen) {
   }
 
   function showRound() {
-    const [baseSize, baseCount, baseDuration] = rounds[round];
-    const size = level === 'Hard' ? baseSize + 1 : baseSize;
-    const count = baseCount + (level === 'Easy' ? -1 : level === 'Hard' ? 2 : 0);
-    const duration = baseDuration + (level === 'Easy' ? 850 : level === 'Hard' ? -750 : 0);
+    const [size, baseCount, baseDuration] = (level === 'Hard' ? hardRounds : rounds)[round];
+    const count = baseCount - (level === 'Easy' ? 1 : 0);
+    const duration = baseDuration + (level === 'Easy' ? 850 : 0);
     const positions = Array.from({ length: size * size }, (_, index) => index);
     for (let index = 0; index < count; index++) {
       const other = index + Math.floor(Math.random() * (positions.length - index));
@@ -122,14 +128,14 @@ export function setupRecall(screen) {
     title.textContent = hits === required ? '모두 기억했어요' : required + '칸 중 ' + hits + '칸 정답';
     hint.textContent = hits === required ? '' : '○ 놓친 칸 · × 잘못 고른 칸';
     confirm.hidden = true;
-    next.textContent = round === rounds.length - 1 ? '결과 보기' : '다음 문제';
+    next.textContent = round === roundCount - 1 ? '결과 보기' : '다음 문제';
     next.hidden = false;
     next.focus({ preventScroll: true });
   });
 
   next.addEventListener('click', () => {
     if (phase !== 'feedback') return;
-    if (++round < rounds.length) {
+    if (++round < roundCount) {
       showRound();
       title.focus({ preventScroll: true });
       return;
@@ -146,7 +152,7 @@ export function setupRecall(screen) {
   return {
     start(difficulty = 'Normal') {
       level = difficulty;
-      score.reset(level);
+      roundCount = score.reset(level);
       root.hidden = false;
       round = 0;
       showRound();

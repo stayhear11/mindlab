@@ -13,7 +13,7 @@ export function createPuzzleRun(screen, root, { gameId, name, total, render, rou
   const title = screen.querySelector('#solo-phase');
   const next = root.querySelector('.puzzle-next');
   const score = createScoreboard(screen, gameId, total);
-  let index, level;
+  let index, level, roundCount;
   let phase = 'idle';
   const clock = roundSeconds ? screen.querySelector('#solo-clock') : null;
   let remaining, timer, since = null;
@@ -54,7 +54,7 @@ export function createPuzzleRun(screen, root, { gameId, name, total, render, rou
 
   next.addEventListener('click', () => {
     if (phase !== 'feedback') return;
-    if (++index < total) {
+    if (++index < roundCount) {
       showRound();
       title.focus({ preventScroll: true });
       return;
@@ -70,7 +70,7 @@ export function createPuzzleRun(screen, root, { gameId, name, total, render, rou
   return {
     start(difficulty = 'Normal') {
       level = difficulty;
-      score.reset(level);
+      roundCount = score.reset(level);
       root.hidden = false;
       index = 0;
       showRound();
@@ -108,7 +108,7 @@ export function createPuzzleRun(screen, root, { gameId, name, total, render, rou
       phase = 'feedback';
       if (clock) clearTimeout(timer);
       if (correct) score.award();
-      next.textContent = index + 1 === total ? '결과 보기' : '다음 문제';
+      next.textContent = index + 1 === roundCount ? '결과 보기' : '다음 문제';
       next.hidden = false;
       next.focus({ preventScroll: true });
     }

@@ -1,5 +1,6 @@
+import { shortPuzzleRounds } from '../../shared/difficulty.js';
 import { createPuzzleRun } from '../../shared/puzzle-run.js';
-import { makeQuestion, questionCount } from './rules.js';
+import { makeQuestion } from './rules.js';
 
 export function setupFocus(screen) {
   const root = screen.querySelector('#focus');
@@ -59,7 +60,7 @@ export function setupFocus(screen) {
   }
 
   const run = createPuzzleRun(screen, root, {
-    gameId: 'focus', name: '포커스', total: questionCount,
+    gameId: 'focus', name: '포커스', total: shortPuzzleRounds,
     render(index, title, level) {
       question = makeQuestion(index, level);
       selected = new Set();
