@@ -3,6 +3,8 @@ import { setupPwa } from './shared/pwa.js';
 import { setupEqual } from './games/equal/game.js';
 import { setupRecall } from './games/recall/game.js';
 import { setupSequence } from './games/sequence/game.js';
+import { setupDeduction } from './games/deduction/game.js';
+import { setupMirror } from './games/mirror/game.js';
 
 const home = document.querySelector('#home');
 const equal = document.querySelector('#equal');
@@ -64,8 +66,24 @@ const games = [
       '보기를 누르면 바로 채점하고 규칙을 보여줘요. 시간 제한 없이 총 10문제를 풉니다.'
     ]
   },
-  { name: '디덕션', english: 'Deduction', icon: '◇', description: '논리 추리', color: 'pink' },
-  { name: '미러', english: 'Mirror', icon: '◐', description: '도형 및 공간지각 퍼즐', color: 'mint' },
+  {
+    name: '디덕션', english: 'Deduction', icon: '◇', description: '단서를 읽고 사람들의 순서 추리하기', color: 'pink',
+    screen: soloScreen, game: setupDeduction(solo), orientation: 'portrait',
+    help: [
+      '단서를 읽고 사람들을 맨 앞부터 차례대로 배치하세요. 이름을 누르면 첫 빈칸에 들어갑니다.',
+      '배치한 이름을 누르면 빼고, 뒤에 있던 이름은 앞으로 당겨져요.',
+      '모든 칸을 채운 뒤 확인을 누르세요. 총 8문제를 풉니다.'
+    ]
+  },
+  {
+    name: '미러', english: 'Mirror', icon: '◐', description: '도형을 뒤집어 만든 거울상 찾기', color: 'mint',
+    screen: soloScreen, game: setupMirror(solo), orientation: 'landscape',
+    help: [
+      '왼쪽 원래 도형을 보고, 오른쪽 보기에서 거울상을 고르세요.',
+      '좌우 반전은 같은 행에서 왼쪽과 오른쪽을 바꿔요. 상하 반전은 같은 열에서 위와 아래를 바꿔요.',
+      '보기를 고르면 바로 채점합니다. 시간 제한 없이 총 10문제를 풉니다.'
+    ]
+  },
   { name: '포커스', english: 'Focus', icon: '⊙', description: '집중력 및 관찰력 테스트', color: 'peach' },
   { name: '메이즈', english: 'Maze', icon: '⊞', description: '최적 경로 찾기', color: 'blue' }
 ];
@@ -82,6 +100,7 @@ function openGame(entry, opener) {
   session = current;
   if (screen === soloScreen) {
     solo.dataset.game = entry.english.toLowerCase();
+    solo.dataset.orientation = orientation;
     select('solo-title').textContent = entry.name;
     select('solo-icon').textContent = entry.icon;
     screen.orientationTitle.textContent = orientation === 'portrait' ? '세로로 돌려 주세요' : '가로로 돌려 주세요';

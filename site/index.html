@@ -129,6 +129,30 @@
             <button class="primary puzzle-next" type="button" hidden>다음 문제</button>
           </div>
         </div>
+        <div id="deduction" hidden>
+          <ul class="deduction-clues" aria-label="단서"></ul>
+          <div class="deduction-slots" role="group" aria-label="앞에서부터 배치할 순서"></div>
+          <div class="deduction-choices" role="group" aria-label="배치할 사람"></div>
+          <p class="puzzle-feedback" role="status" hidden></p>
+          <div class="puzzle-actions">
+            <button class="primary deduction-submit" type="button" disabled>확인</button>
+            <button class="primary puzzle-next" type="button" hidden>다음 문제</button>
+          </div>
+        </div>
+        <div id="mirror" hidden>
+          <div class="mirror-prompt">
+            <figure class="mirror-original" role="img">
+              <figcaption>원래 도형</figcaption>
+              <div class="mirror-grid"></div>
+            </figure>
+            <span class="mirror-axis" data-axis="vertical"></span>
+            <div class="mirror-choices" role="group" aria-label="거울상 보기"></div>
+          </div>
+          <div class="sequence-review">
+            <p class="puzzle-feedback" role="status" hidden></p>
+            <button class="primary puzzle-next" type="button" hidden>다음 문제</button>
+          </div>
+        </div>
         <div id="solo-results" class="puzzle-results" hidden>
           <p id="solo-summary"></p>
           <p id="solo-best"></p>

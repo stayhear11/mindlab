@@ -11,7 +11,7 @@
   --puzzle-soft: #fff3d4;
   --puzzle-edge: #efd398;
 }
-#solo[data-game="recall"] .rotate-device { transform: rotate(76deg); }
+#solo[data-orientation="portrait"] .rotate-device { transform: rotate(76deg); }
 #solo-icon {
   color: var(--puzzle-ink);
   background: var(--puzzle-soft);
@@ -32,6 +32,17 @@
   background: var(--panel);
 }
 #solo[data-game="recall"] .solo-layout { max-width: 460px; }
+#solo[data-game="deduction"] {
+  --puzzle-ink: #882854;
+  --puzzle-soft: #fff0f5;
+  --puzzle-edge: #efc3d6;
+}
+#solo[data-game="deduction"] .solo-layout { max-width: 530px; }
+#solo[data-game="mirror"] {
+  --puzzle-ink: #176052;
+  --puzzle-soft: #eaf7f2;
+  --puzzle-edge: #acd6c7;
+}
 .puzzle-header { display: grid; gap: 7px; }
 .puzzle-header h2 {
   font-size: clamp(1.23rem, 4.5vmin, 1.65rem);
@@ -133,8 +144,108 @@
 }
 
 @media (orientation: landscape) {
-  #solo[data-game="recall"] .game-start-screen, #solo[data-game="recall"] .solo-layout { display: none; }
+  #solo[data-orientation="portrait"] .game-start-screen, #solo[data-orientation="portrait"] .solo-layout { display: none; }
 }
 @media (orientation: portrait) {
-  #solo[data-game="sequence"] .game-start-screen, #solo[data-game="sequence"] .solo-layout { display: none; }
+  #solo[data-orientation="landscape"] .game-start-screen, #solo[data-orientation="landscape"] .solo-layout { display: none; }
 }
+
+.deduction-clues {
+  display: grid;
+  gap: 5px;
+  padding: 12px 14px 12px 32px;
+  margin: 12px 0;
+  border: 1px solid var(--puzzle-edge);
+  border-radius: 12px;
+  background: var(--puzzle-soft);
+  font-size: .92rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.deduction-slots, .deduction-choices {
+  display: grid;
+  grid-template-columns: repeat(var(--people), minmax(0, 1fr));
+  gap: clamp(4px, 1.6vw, 8px);
+}
+.deduction-slots { margin-bottom: 10px; }
+.deduction-slots button, .deduction-choices button {
+  min-height: 48px;
+  padding-inline: 2px;
+  font-size: .9rem;
+  font-weight: 800;
+  border-radius: 10px;
+  white-space: nowrap;
+}
+.deduction-slots button {
+  border: 1px dashed var(--puzzle-edge);
+  background: #fff;
+  color: var(--puzzle-ink);
+}
+.deduction-slots button.filled { border-style: solid; background: var(--puzzle-soft); }
+.deduction-choices button:disabled { opacity: .65; }
+.puzzle-feedback { color: var(--ink); font-size: .9rem; line-height: 1.45; }
+#deduction .puzzle-feedback { margin-top: 11px; }
+
+.mirror-prompt {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1.5fr);
+  align-items: center;
+  gap: clamp(6px, 2vw, 20px);
+  margin-top: 10px;
+}
+.mirror-original {
+  justify-self: end;
+  width: min(100%, clamp(70px, 26dvh, 136px));
+  margin: 0;
+  text-align: center;
+}
+.mirror-original figcaption, .mirror-axis { font-size: .78rem; font-weight: 750; color: var(--puzzle-ink); }
+.mirror-original figcaption { margin-bottom: 6px; }
+.mirror-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--side), 1fr);
+  gap: 2px;
+  width: 100%;
+  aspect-ratio: 1;
+}
+.mirror-grid > span { background: #dcebe5; border-radius: 2px; }
+.mirror-grid > .filled { background: #247061; }
+.mirror-axis { display: grid; gap: 3px; justify-items: center; white-space: nowrap; }
+.mirror-axis::before { content: '↔'; font-size: 1.4rem; line-height: 1; }
+.mirror-axis[data-axis="horizontal"]::before { content: '↕'; }
+.mirror-choices {
+  justify-self: start;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(5px, 1.2vw, 9px);
+  width: min(100%, clamp(135px, 41dvh, 230px));
+}
+.mirror-choices button {
+  min-width: 0;
+  padding: clamp(4px, 1vmin, 7px);
+  border: 1px solid var(--puzzle-edge);
+  border-radius: 9px;
+  background: #f5fbf8;
+}
+.mirror-choices button.hit { outline: 2px solid #287b52; }
+.mirror-choices button.wrong { outline: 2px solid #b94358; }
+@media (max-height: 375px) and (orientation: landscape) {
+  .mirror-choices { width: min(100%, 40dvh); }
+  .mirror-prompt { margin-top: 7px; }
+}
+.mirror-choices button { position: relative; }
+.mirror-choices button.hit::after, .mirror-choices button.wrong::after {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  display: grid;
+  place-items: center;
+  width: 1.15rem;
+  height: 1.15rem;
+  border-radius: 50%;
+  background: #125139;
+  color: #fff;
+  font: 800 .73rem/1 system-ui, sans-serif;
+  content: '✓';
+}
+.mirror-choices button.wrong::after { background: #852e3e; content: '×'; }
