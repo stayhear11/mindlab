@@ -34,7 +34,8 @@ a { color: inherit; text-decoration: none; }
 }
 .header-actions { display: flex; gap: 8px; }
 .brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 900; font-size: 1.22rem; letter-spacing: -.05em; }
-.brand span, .game-heading > span {
+.brand img { display: block; border-radius: 11px; }
+.game-heading > span {
   display: grid;
   place-items: center;
   color: var(--lime);
@@ -326,25 +327,59 @@ dialog::backdrop { background: #1c1639a0; }
   display: grid;
   place-content: center;
   justify-items: center;
+  gap: 18px;
   overflow: hidden;
-  background: #17142b;
+  background: #10163e;
   color: white;
   animation: intro-exit 3s both;
 }
-.intro-mark { position: relative; display: grid; place-content: center; gap: 13px; width: 139px; height: 116px; }
-.intro-mark span { width: 76px; height: 13px; border-radius: 10px; background: var(--lime); animation: build-bars .9s cubic-bezier(.2,.8,.3,1.3) .3s both; }
-.intro-mark span:last-child { --slide: -160px; animation-delay: .45s; }
-.intro-mark i { position: absolute; top: var(--top, 8px); left: var(--left, 17px); width: 7px; height: 7px; border-radius: 50%; background: #b39aff; animation: build-dot 1.1s .08s both; }
-.intro-mark i:nth-child(2) { --left: 116px; }
-.intro-mark i:nth-child(3) { --top: 101px; }
-.intro-mark i:nth-child(4) { --top: 101px; --left: 116px; }
-.intro strong { font-weight: 900; font-size: 2rem; letter-spacing: -.065em; animation: intro-name .65s .85s both; }
-.intro-line { width: 105px; height: 2px; margin-top: 20px; background: #a68afa; transform-origin: left; animation: intro-progress 2.2s .32s both; }
-@keyframes build-bars { from { transform: translateX(var(--slide, 160px)) rotate(-75deg) scale(.2); opacity: 0; } to { transform: none; opacity: 1; } }
-@keyframes build-dot { from { transform: translate(45px, 35px) scale(0); opacity: 0; } to { transform: none; opacity: 1; } }
-@keyframes intro-name { from { transform: translateY(10px); opacity: 0; } to { transform: none; opacity: 1; } }
-@keyframes intro-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-@keyframes intro-exit { 89% { opacity: 1; } 100% { opacity: 0; visibility: hidden; } }
+.intro-mark {
+  position: relative;
+  width: clamp(112px, 26vmin, 156px);
+  aspect-ratio: 1;
+  border-radius: 24%;
+  background: #011bad;
+}
+.intro-mark span {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--size, 27%);
+  aspect-ratio: 1;
+  border-radius: 21%;
+  background: var(--fill, #fdf7e7);
+  rotate: var(--tilt, 0deg);
+  animation: intro-tile .62s cubic-bezier(.2,.8,.25,1.18) var(--delay) both;
+}
+.intro-mark span:nth-child(1) {
+  --x: 20%; --y: 27%; --from-x: -115%; --from-y: -110%; --spin: -24deg; --delay: .12s;
+}
+.intro-mark span:nth-child(2) {
+  --x: 53%; --y: 17%; --from-x: 135%; --from-y: -135%; --spin: 30deg; --delay: .62s;
+  --size: 30%; --tilt: -8deg; --fill: #08f5df;
+}
+.intro-mark span:nth-child(3) {
+  --x: 20%; --y: 57%; --from-x: -130%; --from-y: 110%; --spin: 22deg; --delay: .28s;
+}
+.intro-mark span:nth-child(4) {
+  --x: 53%; --y: 57%; --from-x: 120%; --from-y: 115%; --spin: -22deg; --delay: .44s; --fill: #08f5df;
+}
+.intro strong {
+  font-weight: 900;
+  font-size: clamp(1.75rem, 6vmin, 2.3rem);
+  letter-spacing: -.06em;
+  animation: intro-name .46s ease-out 1.28s both;
+}
+@keyframes intro-tile {
+  from { transform: translate(var(--from-x), var(--from-y)) rotate(var(--spin)) scale(.78); opacity: 0; }
+  60% { opacity: 1; }
+  to { transform: none; opacity: 1; }
+}
+@keyframes intro-name {
+  from { transform: translateY(8px); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+@keyframes intro-exit { 87% { opacity: 1; } 100% { opacity: 0; visibility: hidden; } }
 
 @media (max-width: 790px) {
   .game-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -365,7 +400,8 @@ dialog::backdrop { background: #1c1639a0; }
   .board .tile { border-radius: 5px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .intro-mark i, .intro-mark span, .intro-line, .intro strong { animation: none; }
+  .intro { animation-duration: 1.2s; animation-timing-function: steps(1, end); }
+  .intro-mark span, .intro strong { animation: none; }
 }
 
 @media (orientation: landscape) and (max-height: 520px) {
