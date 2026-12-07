@@ -377,3 +377,5 @@
 .maze-controls [data-direction="left"] { grid-column: 1; }
 .maze-controls button[aria-disabled="true"] { opacity: .46; cursor: default; }
 .maze-reset { min-height: 36px; padding: 6px 10px; }
+.mirror-axis[data-axis="both"]::before { content: '↔↕'; }
+.puzzle-meta { flex-wrap: wrap; }

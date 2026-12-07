@@ -13,14 +13,14 @@ export function createPuzzleRun(screen, root, { gameId, name, total, render }) {
   const title = screen.querySelector('#solo-phase');
   const next = root.querySelector('.puzzle-next');
   const score = createScoreboard(screen, gameId, total);
-  let index;
+  let index, level;
   let phase = 'idle';
 
   function showRound() {
     phase = 'answering';
     next.hidden = true;
     score.showRound(index + 1);
-    render(index, title);
+    render(index, title, level);
   }
 
   next.addEventListener('click', () => {
@@ -38,8 +38,9 @@ export function createPuzzleRun(screen, root, { gameId, name, total, render }) {
   });
 
   return {
-    start() {
-      score.reset();
+    start(difficulty = 'Normal') {
+      level = difficulty;
+      score.reset(level);
       root.hidden = false;
       index = 0;
       showRound();

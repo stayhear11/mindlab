@@ -47,10 +47,11 @@ function draw(size, count) {
   return [...cells];
 }
 
-export function makeQuestion(index) {
-  const size = index < 4 ? 4 : 5;
-  const axis = index < 2 || index % 2 === 0 ? 'vertical' : 'horizontal';
-  const count = 4 + Math.floor(index / 2);
+export function makeQuestion(index, level = 'Normal') {
+  const size = level === 'Easy' ? 4 : level === 'Hard' ? 6 : index < 4 ? 4 : 5;
+  const axis = level === 'Hard' && index >= 3 ? 'both'
+    : level === 'Easy' || index < 2 || index % 2 === 0 ? 'vertical' : 'horizontal';
+  const count = 4 + Math.floor(index / 2) + (level === 'Hard' ? 3 : 0);
   let source;
   let shapes;
   for (let attempt = 0; attempt < 24; attempt++) {
@@ -62,8 +63,12 @@ export function makeQuestion(index) {
     source = [0, size, size * 2, size * 2 + 1];
     shapes = variants(source, size);
   }
-  const answer = reflect(source, size, axis);
+  const answer = axis === 'both' ? rotate(rotate(source, size), size) : reflect(source, size, axis);
   const alternatives = shuffle(shapes.filter(shape => key(shape) !== key(answer)));
-  const options = shuffle([answer, ...alternatives.slice(0, 3)]);
+  const traps = axis === 'both'
+    ? [reflect(source, size, 'vertical'), reflect(source, size, 'horizontal')]
+    : [];
+  const extras = alternatives.filter(shape => !traps.some(trap => key(trap) === key(shape)));
+  const options = shuffle([answer, ...traps, ...extras.slice(0, 3 - traps.length)]);
   return { size, axis, source, options, answerIndex: options.indexOf(answer) };
 }

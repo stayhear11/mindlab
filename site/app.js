@@ -1,3 +1,4 @@
+import { difficulties, countdownTime } from './shared/difficulty.js';
 import { requireGameOrientation } from './shared/game-orientation.js';
 import { setupPwa } from './shared/pwa.js';
 import { setupEqual } from './games/equal/game.js';
@@ -41,6 +42,7 @@ function popup(title, message, confirmLabel = '확인', cancelLabel = '취소') 
   dialog.returnValue = '';
   disarmCloseWatcher();
   dialog.showModal();
+  syncCountdown();
   return new Promise(resolve => dialog.addEventListener('close', () => {
     resolve(dialog.returnValue === 'ok');
     // Let the confirmation handler finish before listening for Back again.
@@ -51,13 +53,13 @@ function popup(title, message, confirmLabel = '확인', cancelLabel = '취소') 
 const select = id => document.getElementById(id);
 const equalScreen = {
   root: equal, layout: select('equal-layout'), startScreen: select('equal-start-screen'),
-  startButton: select('equal-start'), back: select('back'), help: select('how-to'),
+  picker: select('equal-start-screen').querySelector('.difficulty-picker'), back: select('back'), help: select('how-to'),
   phase: select('phase'), orientationNotice: select('orientation-notice'),
   orientationTitle: select('orientation-title')
 };
 const soloScreen = {
   root: solo, layout: select('solo-layout'), startScreen: select('solo-start-screen'),
-  startButton: select('solo-start'), back: select('solo-back'), help: select('solo-help'),
+  picker: select('solo-start-screen').querySelector('.difficulty-picker'), back: select('solo-back'), help: select('solo-help'),
   phase: select('solo-phase'), orientationNotice: select('solo-orientation'),
   orientationTitle: select('solo-orientation-title')
 };
@@ -70,7 +72,7 @@ const games = [
       '1. 모든 칸을 채워 좌변과 우변이 같은 등식을 만드세요. 처음에는 같은 타일을 두 번 쓸 수 없고 =가 꼭 필요합니다. ^는 거듭제곱입니다.',
       '2. 타일을 끌어 놓아 배치하거나 교체하세요. 타일을 아래 타일함으로 끌면 뺄 수 있습니다. 탭으로도 조작할 수 있습니다.',
       '3. 추측에서는 같은 타일을 여러 번 쓸 수 있습니다. 두 쪽이 제출하면 초록은 자리 일치, 노랑은 기호 일치, 빨강은 없음으로 채점합니다.',
-      '4. 등식 만들기와 매 추측의 제한 시간은 각각 1분 30초입니다. 먼저 모든 칸을 맞히면 승리하고, 같은 라운드에 맞히면 무승부입니다.'
+      '4. 등식 만들기와 매 추측의 제한 시간은 Easy 2분, Normal 1분 30초, Hard 1분입니다. 먼저 모든 칸을 맞히면 승리하고, 같은 라운드에 맞히면 무승부입니다.'
     ]
   },
   {
@@ -121,7 +123,7 @@ const games = [
     name: '메이즈', english: 'Maze', icon: '⊞', description: '출구까지 최단 경로 찾기', color: 'blue',
     screen: soloScreen, game: setupMaze(solo), orientation: 'landscape',
     help: [
-      '왼쪽 위에서 시작해 오른쪽 아래 깃발까지 이동하세요. 통로로 연결된 옆 칸을 누르거나 방향 버튼 또는 키보드 방향키를 사용하세요.',
+      '왼쪽 위에서 깃발까지 이동하세요. 통로로 연결된 옆 칸을 누르거나 방향 버튼 또는 키보드 방향키를 사용하세요.',
       '가장 적은 이동 횟수로 도착하면 1점이에요. 더 많이 이동했다면 최단 경로를 보라색으로 보여줘요.',
       '출발점으로 버튼을 누르면 같은 미로를 처음부터 시도할 수 있어요. 시간 제한 없이 총 6문제를 풉니다.'
     ]
@@ -151,13 +153,14 @@ function openGame(entry, opener) {
   window.scrollTo(0, 0);
   current.release = requireGameOrientation(orientation, ready => {
     current.ready = ready;
-    screen.layout.hidden = !ready || !current.started;
+    screen.layout.hidden = !ready || !current.started || Boolean(current.countdown);
+    syncCountdown();
     screen.startScreen.hidden = !ready || current.started;
     screen.help.hidden = !ready;
     screen.orientationNotice.hidden = ready;
     game.setPlayable?.(ready);
-    const target = ready ? (current.started ? screen.phase : screen.startButton) : screen.orientationTitle;
-    if (!dialog.open) target.focus({ preventScroll: true });
+    const target = ready ? (current.started ? screen.phase : screen.picker.children[1]) : screen.orientationTitle;
+    if (!dialog.open && !current.countdown) target.focus({ preventScroll: true });
   });
 }
 
@@ -179,6 +182,8 @@ async function goBackFromGame() {
   const {game, screen} = current.entry;
   const message = game.active() ? '진행 중인 게임이 종료됩니다.' : '게임 목록으로 돌아갑니다.';
   if (!await popup('뒤로 돌아가겠어요?', message, '돌아가기', '계속 플레이')) return;
+  clearTimeout(current.countdown?.timer);
+  select('solo-countdown').hidden = true;
   game.stop();
   current.release();
   document.body.classList.remove('in-game');
@@ -254,15 +259,62 @@ function handleBackRequest() {
   }
 }
 
-for (const screen of [equalScreen, soloScreen]) {
-  screen.startButton.addEventListener('click', () => {
-    if (!session?.ready || session.started || session.entry.screen !== screen) return;
-    session.started = true;
-    screen.startScreen.hidden = true;
+function syncCountdown() {
+  const current = session;
+  const pending = current?.countdown;
+  if (!pending) return;
+  clearTimeout(pending.timer);
+  const now = performance.now();
+  if (pending.since !== null) pending.remaining = Math.max(0, pending.remaining - (now - pending.since));
+  pending.since = null;
+  const overlay = select('solo-countdown');
+  overlay.hidden = !current.ready || document.hidden || dialog.open;
+  if (overlay.hidden) return;
+  if (!pending.remaining) {
+    current.countdown = null;
+    overlay.hidden = true;
+    soloScreen.layout.hidden = false;
+    current.entry.game.start(current.level);
+    soloScreen.phase.focus({ preventScroll: true });
+    return;
+  }
+  pending.since = now;
+  select('solo-countdown-value').textContent = Math.ceil(pending.remaining / 1000);
+  pending.timer = setTimeout(syncCountdown, pending.remaining % 1000 || 1000);
+}
+
+function begin(level) {
+  const {screen, game} = session.entry;
+  session.started = true;
+  session.level = level;
+  screen.startScreen.hidden = true;
+  if (screen === equalScreen) {
     screen.layout.hidden = false;
-    session.entry.game.start();
+    game.start(level);
     screen.phase.focus({ preventScroll: true });
-  });
+    return;
+  }
+  screen.layout.hidden = true;
+  select('solo-countdown-level').textContent = level;
+  select('solo-difficulty').textContent = level;
+  session.countdown = {remaining: countdownTime, since: null};
+  syncCountdown();
+}
+
+document.addEventListener('visibilitychange', syncCountdown);
+dialog.addEventListener('close', syncCountdown);
+for (const screen of [equalScreen, soloScreen]) {
+  for (const level of difficulties) {
+    const button = document.createElement('button');
+    button.className = 'primary';
+    button.type = 'button';
+    button.textContent = level;
+    button.addEventListener('click', () => {
+      if (!session?.ready || session.started || session.entry.screen !== screen) return;
+      begin(level);
+    });
+    screen.picker.append(button);
+  }
   screen.back.addEventListener('click', goBackFromGame);
   screen.help.addEventListener('click', () => {
     const {name, help} = session.entry;
@@ -271,8 +323,7 @@ for (const screen of [equalScreen, soloScreen]) {
 }
 
 select('solo-replay').addEventListener('click', () => {
-  session.entry.game.start();
-  soloScreen.phase.focus({ preventScroll: true });
+  begin(session.level);
 });
 
 // Installed Android PWAs can receive a close request before any history traversal.

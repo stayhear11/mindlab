@@ -198,10 +198,18 @@ footer { display: flex; align-items: center; justify-content: space-between; mar
   pointer-events: none;
 }
 .game-start-screen .primary {
-  min-width: min(180px, 70vw);
+  min-width: 0;
   min-height: 48px;
   pointer-events: auto;
 }
+.difficulty-picker {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  width: min(420px, calc(100vw - 36px));
+  gap: 8px;
+}
+.difficulty-picker button:first-child { background: #17624e; }
+.difficulty-picker button:last-child { background: #8b2e52; }
 @media (orientation: portrait) {
   #equal-layout, #equal .game-start-screen { display: none; }
 }
@@ -219,7 +227,7 @@ footer { display: flex; align-items: center; justify-content: space-between; mar
 #time-bar { height: 100%; background: #7850e3; }
 #editor[inert] .palette, #editor[inert] .editor-actions { display: none; }
 #editor[inert] { margin-top: 12px; }
-.equal-countdown {
+.game-countdown {
   position: fixed;
   z-index: 6;
   inset: 0;
@@ -228,16 +236,19 @@ footer { display: flex; align-items: center; justify-content: space-between; mar
   background: #21153335;
   pointer-events: none;
 }
-.equal-countdown p {
+.game-countdown > div {
   display: grid;
   place-items: center;
-  width: clamp(96px, 27vmin, 156px);
-  aspect-ratio: 1;
+  min-width: clamp(100px, 29vmin, 160px);
+  padding: 10px 18px;
   border-radius: 26%;
   background: #251747;
   border: 2px solid #ad90ff;
   box-shadow: 0 12px 36px #1c123a55;
   color: white;
+  font: 800 1rem/1.2 system-ui, sans-serif;
+}
+.game-countdown p {
   font: 900 clamp(3.5rem, 15vmin, 6.5rem)/1 system-ui, sans-serif;
   font-variant-numeric: tabular-nums;
 }

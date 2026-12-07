@@ -10,7 +10,7 @@ export function setupSequence(screen) {
   const next = root.querySelector('.puzzle-next');
   const score = createScoreboard(screen, 'sequence', questionCount);
   let phase = 'idle';
-  let index, question;
+  let index, question, level;
 
   function renderTerms(last) {
     row.replaceChildren(...[...question.terms, last].map(value => {
@@ -22,7 +22,7 @@ export function setupSequence(screen) {
 
   function showQuestion() {
     phase = 'answering';
-    question = makeQuestion(index);
+    question = makeQuestion(index, level);
     score.showRound(index + 1);
     title.textContent = '다음에 올 수는?';
     renderTerms('?');
@@ -73,8 +73,9 @@ export function setupSequence(screen) {
   });
 
   return {
-    start() {
-      score.reset();
+    start(difficulty = 'Normal') {
+      level = difficulty;
+      score.reset(level);
       root.hidden = false;
       index = 0;
       showQuestion();

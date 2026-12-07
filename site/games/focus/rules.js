@@ -14,14 +14,17 @@ const rounds = [
 ];
 export const questionCount = rounds.length;
 
-export function makeQuestion(index) {
-  const [size, count, seconds] = rounds[index];
+export function makeQuestion(index, level = 'Normal') {
+  const [baseSize, baseCount, baseSeconds] = rounds[index];
+  const size = level === 'Hard' ? baseSize + 1 : level === 'Easy' ? Math.min(5, baseSize) : baseSize;
+  const count = baseCount + (level === 'Hard' ? 2 : level === 'Easy' ? -1 : 0);
+  const seconds = baseSeconds + (level === 'Hard' ? -4 : level === 'Easy' ? 5 : 0);
   const target = symbols[Math.floor(Math.random() * symbols.length)];
   const paired = symbols[symbols.indexOf(target) ^ 1];
   const distractors = symbols.filter(item => item !== target);
   const cells = shuffle(Array.from({ length: size * size }, (_, i) => {
     if (i < count) return target;
-    if (i < count + size) return paired;
+    if (i < count + size * (level === 'Hard' ? 2 : 1)) return paired;
     return distractors[Math.floor(Math.random() * distractors.length)];
   }));
   return { size, count, seconds, target, cells };

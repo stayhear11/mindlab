@@ -25,8 +25,8 @@ export function setupDeduction(screen) {
 
   const run = createPuzzleRun(screen, root, {
     gameId: 'deduction', name: '디덕션', total: questionCount,
-    render(index, title) {
-      question = makeQuestion(index);
+    render(index, title, level) {
+      question = makeQuestion(index, level);
       order = [];
       title.textContent = '단서에 맞게 줄을 세우세요';
       clueList.replaceChildren(...question.clues.map(clue => {

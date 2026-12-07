@@ -57,10 +57,31 @@ const rules = [
   }
 ];
 
+const hardRules = [
+  () => {
+    const seed = randomInt(2, 7);
+    const factor = randomInt(2, 3);
+    return [generate(seed, (value, i) => value + factor * i * i), '연속된 제곱수에 ' + factor + '배를 한 값을 차례로 더해요.', factor];
+  },
+  () => {
+    const seed = randomInt(2, 5);
+    const delta = randomInt(2, 6);
+    return [generate(seed, (value, i) => i % 2 ? value * 2 + i : value - delta + i), '한 번은 두 배를 하고 한 번은 ' + delta + '만큼 빼요. 두 경우 모두 몇 번째 이동인지도 더해요.', delta];
+  },
+  () => {
+    const seed = randomInt(3, 8);
+    const add = randomInt(2, 5);
+    return [generate(seed, (value, i, terms) => i === 1 ? seed + add : value + terms[i - 2] + i), '세 번째 수부터 앞의 두 수의 합에 몇 번째 이동인지 더해요.', add];
+  }
+];
+
 export const questionCount = rules.length;
 
-export function makeQuestion(index) {
-  const [terms, explanation, offset] = rules[index]();
+export function makeQuestion(index, level = 'Normal') {
+  const rule = level === 'Easy' ? rules[index % 5]
+    : level === 'Hard' ? [...rules.slice(5), ...hardRules][index % 8]
+    : rules[index];
+  const [terms, explanation, offset] = rule();
   const answer = terms.pop();
   const previous = terms.at(-1);
   const difference = previous - terms.at(-2);

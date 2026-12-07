@@ -15,6 +15,7 @@ export function setupRecall(screen) {
   const score = createScoreboard(screen, 'recall', rounds.length);
   let phase = 'idle';
   let playable = false;
+  let level;
   let round, required, remaining, previewStarted, timer;
   let targets, selected;
 
@@ -50,7 +51,10 @@ export function setupRecall(screen) {
   }
 
   function showRound() {
-    const [size, count, duration] = rounds[round];
+    const [baseSize, baseCount, baseDuration] = rounds[round];
+    const size = level === 'Hard' ? baseSize + 1 : baseSize;
+    const count = baseCount + (level === 'Easy' ? -1 : level === 'Hard' ? 2 : 0);
+    const duration = baseDuration + (level === 'Easy' ? 850 : level === 'Hard' ? -750 : 0);
     const positions = Array.from({ length: size * size }, (_, index) => index);
     for (let index = 0; index < count; index++) {
       const other = index + Math.floor(Math.random() * (positions.length - index));
@@ -140,8 +144,9 @@ export function setupRecall(screen) {
   document.addEventListener('visibilitychange', tick);
 
   return {
-    start() {
-      score.reset();
+    start(difficulty = 'Normal') {
+      level = difficulty;
+      score.reset(level);
       root.hidden = false;
       round = 0;
       showRound();

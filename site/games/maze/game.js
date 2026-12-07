@@ -34,8 +34,8 @@ export function setupMaze(screen) {
 
   const run = createPuzzleRun(screen, root, {
     gameId: 'maze', name: '메이즈', total: questionCount,
-    render(index, title) {
-      maze = makeMaze(index);
+    render(index, title, level) {
+      maze = makeMaze(index, level);
       title.textContent = '출구까지 가장 짧게 이동하세요';
       board.style.setProperty('--columns', maze.width);
       board.style.setProperty('--rows', maze.height);
