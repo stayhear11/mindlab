@@ -45,7 +45,7 @@ export function createPuzzleRun(screen, root, { gameId, name, total, render, rou
     score.showRound(index + 1);
     render(index, title, level);
     if (clock) {
-      remaining = roundSeconds[level] * 1000;
+      remaining = roundSeconds * 1000;
       since = null;
       clock.hidden = false;
       tick();

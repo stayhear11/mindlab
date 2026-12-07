@@ -25,7 +25,7 @@ export function setupDeduction(screen) {
 
   const run = createPuzzleRun(screen, root, {
     gameId: 'deduction', name: '디덕션', total: questionCount,
-    roundSeconds: { Easy: 35, Normal: 45, Hard: 65 },
+    roundSeconds: 45,
     onTimeout: () => grade(true),
     render(index, title, level) {
       question = makeQuestion(index, level);

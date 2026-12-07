@@ -27,7 +27,7 @@ export function setupMirror(screen) {
 
   const run = createPuzzleRun(screen, root, {
     gameId: 'mirror', name: '미러', total: questionCount,
-    roundSeconds: { Easy: 12, Normal: 15, Hard: 20 },
+    roundSeconds: 15,
     onTimeout: () => grade(null),
     render(index, title, level) {
       question = makeQuestion(index, level);
