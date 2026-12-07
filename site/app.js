@@ -21,18 +21,23 @@ function popup(title, message, confirmLabel = '확인') {
 
 const game = setupEqual();
 const equalLayout = document.querySelector('#equal-layout');
+const startScreen = document.querySelector('#equal-start-screen');
+const startButton = document.querySelector('#equal-start');
+const phaseLabel = document.querySelector('#phase');
 const orientationNotice = document.querySelector('#orientation-notice');
 const howTo = document.querySelector('#how-to');
 let releaseOrientation;
+let matchStarted = false;
 
 function play() {
   home.hidden = true;
   equal.hidden = false;
   document.body.classList.add('in-game');
   window.scrollTo(0, 0);
-  let started = false;
+  matchStarted = false;
   releaseOrientation = requireGameOrientation('landscape', ready => {
-    equalLayout.hidden = !ready;
+    equalLayout.hidden = !ready || !matchStarted;
+    startScreen.hidden = !ready || matchStarted;
     howTo.hidden = !ready;
     orientationNotice.hidden = ready;
     game.setPlayable(ready);
@@ -40,11 +45,7 @@ function play() {
       if (!dialog.open) document.querySelector('#orientation-title').focus({ preventScroll: true });
       return;
     }
-    if (!started) {
-      game.start();
-      started = true;
-    }
-    if (!dialog.open) document.querySelector('#phase').focus({ preventScroll: true });
+    if (!dialog.open) (matchStarted ? phaseLabel : startButton).focus({ preventScroll: true });
   });
 }
 
@@ -68,6 +69,14 @@ for (const [name, english, icon, description, color] of games) {
   document.querySelector('#games').append(button);
 }
 document.querySelector('#play').addEventListener('click', play);
+startButton.addEventListener('click', () => {
+  if (equal.hidden || startScreen.hidden) return;
+  matchStarted = true;
+  startScreen.hidden = true;
+  equalLayout.hidden = false;
+  game.start();
+  phaseLabel.focus({ preventScroll: true });
+});
 document.querySelector('#back').addEventListener('click', async () => {
   if (game.active() && !await popup('대결에서 나갈까요?', '현재 대결이 종료됩니다.', '나가기')) return;
   game.stop();
