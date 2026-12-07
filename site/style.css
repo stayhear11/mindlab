@@ -190,8 +190,20 @@ footer { display: flex; align-items: center; justify-content: space-between; mar
   border-radius: 50%;
   background: var(--purple);
 }
+.equal-start-screen {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+.equal-start-screen .primary {
+  min-width: min(180px, 70vw);
+  min-height: 48px;
+  pointer-events: auto;
+}
 @media (orientation: portrait) {
-  #equal-layout { display: none; }
+  #equal-layout, .equal-start-screen { display: none; }
 }
 .match, .history, .ai-submission {
   border: 1px solid var(--line);
