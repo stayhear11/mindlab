@@ -53,22 +53,29 @@
         <p>이퀄은 가로 화면에서 플레이할 수 있어요.</p>
       </div>
       <div id="equal-layout" class="equal-layout" hidden>
-        <div class="match">
-          <div class="match-top">
-            <div><p id="round"></p><h2 id="phase" tabindex="-1"></h2></div>
-            <output id="clock" aria-live="off" aria-label="남은 시간">1:00</output>
+        <div class="equal-main">
+          <div class="match">
+            <div class="match-top">
+              <div><p id="round"></p><h2 id="phase" tabindex="-1"></h2></div>
+              <output id="clock" aria-live="off" aria-label="남은 시간">1:30</output>
+            </div>
+            <div class="time-track" aria-hidden="true"><div id="time-bar"></div></div>
+            <p id="instruction" class="instruction" aria-live="polite"></p>
+            <p id="equal-opening" class="equal-opening" role="status" hidden></p>
+            <div id="editor">
+              <div id="board" class="tiles board" aria-label="배치할 칸"></div>
+              <div id="palette" class="palette" aria-label="사용할 숫자와 기호"></div>
+              <div class="editor-actions"><button id="clear" class="quiet">비우기</button><button id="submit" class="primary" disabled>제출</button></div>
+            </div>
+            <div id="feedback" hidden>
+              <div id="result"></div>
+              <button id="again" class="primary" hidden>다시 대결</button>
+            </div>
           </div>
-          <div class="time-track" aria-hidden="true"><div id="time-bar"></div></div>
-          <p id="instruction" class="instruction" aria-live="polite"></p>
-          <div id="editor">
-            <div id="board" class="tiles board" aria-label="배치할 칸"></div>
-            <div id="palette" class="palette" aria-label="사용할 숫자와 기호"></div>
-            <div class="editor-actions"><button id="clear" class="quiet">비우기</button><button id="submit" class="primary" disabled>제출</button></div>
-          </div>
-          <div id="feedback" hidden>
-            <div id="result"></div>
-            <button id="again" class="primary" hidden>다시 대결</button>
-          </div>
+          <section id="ai-submission" class="ai-submission" aria-labelledby="ai-submission-title" hidden>
+            <h2 id="ai-submission-title"></h2>
+            <div id="ai-submission-tiles"></div>
+          </section>
         </div>
         <aside id="equal-sidebar" class="equal-sidebar" hidden>
           <section id="player-equation" aria-labelledby="player-equation-title">
