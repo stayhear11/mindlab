@@ -5,6 +5,8 @@ import { setupRecall } from './games/recall/game.js';
 import { setupSequence } from './games/sequence/game.js';
 import { setupDeduction } from './games/deduction/game.js';
 import { setupMirror } from './games/mirror/game.js';
+import { setupFocus } from './games/focus/game.js';
+import { setupMaze } from './games/maze/game.js';
 
 const home = document.querySelector('#home');
 const equal = document.querySelector('#equal');
@@ -84,8 +86,24 @@ const games = [
       '보기를 고르면 바로 채점합니다. 시간 제한 없이 총 10문제를 풉니다.'
     ]
   },
-  { name: '포커스', english: 'Focus', icon: '⊙', description: '집중력 및 관찰력 테스트', color: 'peach' },
-  { name: '메이즈', english: 'Maze', icon: '⊞', description: '최적 경로 찾기', color: 'blue' }
+  {
+    name: '포커스', english: 'Focus', icon: '⊙', description: '비슷한 기호 사이에서 표적 찾기', color: 'peach',
+    screen: soloScreen, game: setupFocus(solo), orientation: 'portrait',
+    help: [
+      '위에 표시된 표적과 모양, 방향, 채움이 모두 같은 기호를 고르세요.',
+      '지정된 개수만큼 골라 확인을 누르세요. 선택한 칸을 다시 누르면 취소할 수 있어요.',
+      '시간이 끝나면 그때까지 고른 칸을 채점해요. 8문제를 풀며 격자가 커지고 시간이 줄어들어요.'
+    ]
+  },
+  {
+    name: '메이즈', english: 'Maze', icon: '⊞', description: '출구까지 최단 경로 찾기', color: 'blue',
+    screen: soloScreen, game: setupMaze(solo), orientation: 'landscape',
+    help: [
+      '왼쪽 위에서 시작해 오른쪽 아래 깃발까지 이동하세요. 통로로 연결된 옆 칸을 누르거나 방향 버튼 또는 키보드 방향키를 사용하세요.',
+      '가장 적은 이동 횟수로 도착하면 1점이에요. 더 많이 이동했다면 최단 경로를 보라색으로 보여줘요.',
+      '출발점으로 버튼을 누르면 같은 미로를 처음부터 시도할 수 있어요. 시간 제한 없이 총 6문제를 풉니다.'
+    ]
+  }
 ];
 
 let session;

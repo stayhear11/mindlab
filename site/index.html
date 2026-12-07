@@ -153,6 +153,38 @@
             <button class="primary puzzle-next" type="button" hidden>다음 문제</button>
           </div>
         </div>
+        <div id="focus" hidden>
+          <div class="focus-briefing">
+            <p class="focus-target">표적 <strong></strong></p>
+            <output class="focus-clock" aria-live="off" aria-label="남은 시간"></output>
+          </div>
+          <p class="focus-selection" aria-live="polite"></p>
+          <div class="focus-board" role="group" aria-label="기호 격자"></div>
+          <p class="puzzle-feedback" role="status" hidden></p>
+          <div class="puzzle-actions">
+            <button class="primary focus-submit" type="button" disabled>확인</button>
+            <button class="primary puzzle-next" type="button" hidden>다음 문제</button>
+          </div>
+        </div>
+        <div id="maze" hidden>
+          <div class="maze-stage">
+            <div class="maze-board" role="group" tabindex="0"></div>
+            <div class="maze-panel">
+              <p class="maze-status" aria-live="polite"></p>
+              <div class="maze-controls" role="group" aria-label="이동">
+                <button class="quiet" type="button" data-direction="up" aria-label="위">↑</button>
+                <button class="quiet" type="button" data-direction="left" aria-label="왼쪽">←</button>
+                <button class="quiet" type="button" data-direction="down" aria-label="아래">↓</button>
+                <button class="quiet" type="button" data-direction="right" aria-label="오른쪽">→</button>
+              </div>
+              <button class="quiet maze-reset" type="button">출발점으로</button>
+            </div>
+          </div>
+          <div class="sequence-review">
+            <p class="puzzle-feedback" role="status" hidden></p>
+            <button class="primary puzzle-next" type="button" hidden>다음 문제</button>
+          </div>
+        </div>
         <div id="solo-results" class="puzzle-results" hidden>
           <p id="solo-summary"></p>
           <p id="solo-best"></p>
