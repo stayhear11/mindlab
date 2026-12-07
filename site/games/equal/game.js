@@ -1,6 +1,7 @@
 import { symbols, isEquation, createSecret, createOpponent, grade } from './rules.js';
 
 const roundTime = 60_000;
+const revealTime = 3_000;
 const labels = { correct: '자리 일치', present: '기호 일치', absent: '없음' };
 const symbolNames = { '+': '더하기', '×': '곱하기', '÷': '나누기', '-': '빼기', '^': '거듭제곱', '=': '등호' };
 
@@ -13,7 +14,6 @@ export function setupEqual() {
   const editor = byId('editor');
   const feedback = byId('feedback');
   const phaseLabel = byId('phase');
-  const next = byId('next');
   const again = byId('again');
   const instruction = byId('instruction');
   const clock = byId('clock');
@@ -23,6 +23,7 @@ export function setupEqual() {
   let playable = false;
   let length, tiles, secret, opponent, playerSecret, playerMove, aiMove;
   let round, deadline, aiDue, timer, selected, drag, suppressClick, submittedAt;
+  let nextRoundAt, nextRoundTimer;
 
   function setClock(milliseconds) {
     const seconds = Math.ceil(milliseconds / 1000);
@@ -68,6 +69,7 @@ export function setupEqual() {
   }
 
   function startPhase(which) {
+    clearTimeout(nextRoundTimer);
     phase = which;
     tiles = Array(length).fill(null);
     board.style.setProperty('--count', length);
@@ -100,6 +102,13 @@ export function setupEqual() {
   }
 
   function tick() {
+    if (phase === 'reveal') {
+      if (!playable || document.hidden || Date.now() < nextRoundAt) return;
+      round++;
+      startPhase('guess');
+      if (document.activeElement === document.body) phaseLabel.focus({ preventScroll: true });
+      return;
+    }
     if (phase !== 'compose' && phase !== 'guess') return;
     const now = Date.now();
     if (!aiMove && now >= aiDue) aiMove = phase === 'compose' ? secret : opponent.guess();
@@ -176,13 +185,13 @@ export function setupEqual() {
     phase = 'reveal';
     showFeedback();
     phaseLabel.textContent = '채점 결과';
-    instruction.textContent = '자리 일치 · 나 ' + count(mine) + '/' + length + '칸 · AI ' + count(theirs) + '/' + length + '칸';
+    instruction.textContent = '자리 일치 · 나 ' + count(mine) + '/' + length + '칸 · AI ' + count(theirs) + '/' + length + '칸. 3초 후 다음 추측을 시작해요.';
     const latest = byId('rounds').firstElementChild.cloneNode(true);
     latest.firstElementChild.remove();
     byId('result').append(latest);
-    next.hidden = false;
     again.hidden = true;
-    next.focus();
+    nextRoundAt = Date.now() + revealTime;
+    nextRoundTimer = setTimeout(tick, revealTime);
   }
 
   function finish(title, message) {
@@ -193,7 +202,6 @@ export function setupEqual() {
     const label = document.createElement('p');
     label.textContent = 'AI의 등식';
     byId('result').append(label, scoreRow(secret));
-    next.hidden = true;
     again.hidden = false;
     again.focus();
   }
@@ -305,7 +313,6 @@ export function setupEqual() {
     tick();
   });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
-  next.addEventListener('click', () => { round++; startPhase('guess'); phaseLabel.focus(); });
   again.addEventListener('click', () => { start(); phaseLabel.focus(); });
 
   function start() {
@@ -327,7 +334,12 @@ export function setupEqual() {
       if (ready) tick();
       else endDrag();
     },
-    stop() { endDrag(); clearInterval(timer); phase = 'idle'; },
+    stop() {
+      endDrag();
+      clearInterval(timer);
+      clearTimeout(nextRoundTimer);
+      phase = 'idle';
+    },
     active() { return phase !== 'idle' && phase !== 'finished'; },
   };
 }
