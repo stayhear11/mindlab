@@ -25,6 +25,8 @@ export function setupDeduction(screen) {
 
   const run = createPuzzleRun(screen, root, {
     gameId: 'deduction', name: '디덕션', total: questionCount,
+    roundSeconds: { Easy: 35, Normal: 45, Hard: 65 },
+    onTimeout: () => grade(true),
     render(index, title, level) {
       question = makeQuestion(index, level);
       order = [];
@@ -57,7 +59,7 @@ export function setupDeduction(screen) {
 
   choices.addEventListener('click', event => {
     const button = event.target.closest('button');
-    if (!run.answering() || !button || button.disabled) return;
+    if (!button || button.disabled || !run.acceptingInput()) return;
     order.push(button.textContent);
     renderOrder();
     const focus = [...choices.children].find(choice => !choice.disabled) ?? submit;
@@ -65,22 +67,26 @@ export function setupDeduction(screen) {
   });
   slots.addEventListener('click', event => {
     const button = event.target.closest('button');
-    if (!run.answering() || !button || button.disabled) return;
+    if (!button || button.disabled || !run.acceptingInput()) return;
     const [person] = order.splice(Number(button.dataset.index), 1);
     renderOrder();
     [...choices.children].find(choice => choice.textContent === person).focus({ preventScroll: true });
   });
-  submit.addEventListener('click', () => {
-    if (!run.answering() || order.length !== question.options.length) return;
-    const correct = question.answer.every((name, index) => name === order[index]);
-    feedback.textContent = (correct ? '정답! ' : '정답 순서 · ') + question.answer.join(' → ');
+  function grade(expired) {
+    const correct = !expired && question.answer.every((name, index) => name === order[index]);
+    const message = expired ? '시간 초과. 정답 순서 · ' : correct ? '정답! ' : '정답 순서 · ';
+    feedback.textContent = message + question.answer.join(' → ');
     feedback.hidden = false;
     submit.hidden = true;
     run.complete(correct);
     renderOrder();
     for (const [index, slot] of [...slots.children].entries()) {
-      slot.classList.add(order[index] === question.answer[index] ? 'hit' : 'wrong');
+      if (order[index]) slot.classList.add(order[index] === question.answer[index] ? 'hit' : 'wrong');
     }
+  }
+
+  submit.addEventListener('click', () => {
+    if (order.length === question.options.length && run.acceptingInput()) grade(false);
   });
 
   return run;

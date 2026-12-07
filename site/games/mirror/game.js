@@ -27,6 +27,8 @@ export function setupMirror(screen) {
 
   const run = createPuzzleRun(screen, root, {
     gameId: 'mirror', name: '미러', total: questionCount,
+    roundSeconds: { Easy: 12, Normal: 15, Hard: 20 },
+    onTimeout: () => grade(null),
     render(index, title, level) {
       question = makeQuestion(index, level);
       const { size, axis: direction, options } = question;
@@ -50,10 +52,8 @@ export function setupMirror(screen) {
     }
   });
 
-  choices.addEventListener('click', event => {
-    const choice = event.target.closest('button');
-    if (!run.answering() || !choice) return;
-    const correct = Number(choice.dataset.index) === question.answerIndex;
+  function grade(choice) {
+    const correct = choice !== null && Number(choice.dataset.index) === question.answerIndex;
     for (const [index, option] of [...choices.children].entries()) {
       option.disabled = true;
       if (index === question.answerIndex || option === choice) {
@@ -62,10 +62,15 @@ export function setupMirror(screen) {
         option.setAttribute('aria-label', option.getAttribute('aria-label') + (hit ? ', 정답' : ', 오답'));
       }
     }
-    feedback.textContent = (correct ? '정답! ' : '정답 도형을 표시했어요. ')
+    feedback.textContent = (choice === null ? '시간 초과. 정답 도형을 표시했어요. ' : correct ? '정답! ' : '정답 도형을 표시했어요. ')
       + (question.axis === 'both' ? '각 칸을 가로와 세로 반대편으로 옮겨요.' : question.axis === 'vertical' ? '행은 그대로, 왼쪽과 오른쪽 열을 바꿔요.' : '열은 그대로, 위쪽과 아래쪽 행을 바꿔요.');
     feedback.hidden = false;
     run.complete(correct);
+  }
+
+  choices.addEventListener('click', event => {
+    const choice = event.target.closest('button');
+    if (choice && run.acceptingInput()) grade(choice);
   });
 
   return run;
