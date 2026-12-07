@@ -7,6 +7,7 @@ import { setupSequence } from './games/sequence/game.js';
 import { setupDeduction } from './games/deduction/game.js';
 import { setupMirror } from './games/mirror/game.js';
 import { setupFocus } from './games/focus/game.js';
+import { roundSeconds as focusRoundSeconds } from './games/focus/rules.js';
 import { setupMaze } from './games/maze/game.js';
 
 const home = document.querySelector('#home');
@@ -120,8 +121,8 @@ const games = [
     screen: soloScreen, game: setupFocus(solo), orientation: 'portrait',
     help: [
       '위에 표시된 표적과 모양, 방향, 채움이 모두 같은 기호를 고르세요.',
-      '지정된 개수만큼 골라 확인을 누르세요. 선택한 칸을 다시 누르면 취소할 수 있어요.',
-      '시간이 끝나면 그때까지 고른 칸을 채점해요. ' + shortRoundHelp
+      '지정된 개수만큼 고른 뒤 제출을 누르세요. 선택한 칸을 다시 누르면 취소할 수 있어요.',
+      '모든 라운드의 제한 시간은 ' + focusRoundSeconds + '초입니다. ' + shortRoundHelp
     ]
   },
   {

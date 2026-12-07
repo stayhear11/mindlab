@@ -1,5 +1,7 @@
 import { shuffle } from '../../shared/puzzle-run.js';
 
+export const roundSeconds = 18;
+
 const symbols = [
   ['▲', '채운 위쪽 삼각형'], ['△', '빈 위쪽 삼각형'],
   ['▼', '채운 아래쪽 삼각형'], ['▽', '빈 아래쪽 삼각형'],
@@ -9,20 +11,19 @@ const symbols = [
 ];
 
 const rounds = [
-  [4, 4, 18], [4, 5, 17], [5, 5, 17], [5, 6, 16],
-  [6, 6, 16], [6, 7, 15], [6, 7, 14], [6, 8, 13]
+  [4, 4], [4, 5], [5, 5], [5, 6],
+  [6, 6], [6, 7], [6, 7], [6, 8]
 ];
 const hardRounds = [
-  [6, 7, 13], [6, 8, 13], [7, 8, 12], [7, 9, 12],
-  [7, 9, 11], [8, 10, 11], [8, 10, 10], [8, 11, 10],
-  [8, 11, 9], [8, 12, 9]
+  [6, 7], [6, 8], [7, 8], [7, 9],
+  [7, 9], [8, 10], [8, 10], [8, 11],
+  [8, 11], [8, 12]
 ];
 
 export function makeQuestion(index, level = 'Normal') {
-  const [baseSize, baseCount, baseSeconds] = (level === 'Hard' ? hardRounds : rounds)[index];
+  const [baseSize, baseCount] = (level === 'Hard' ? hardRounds : rounds)[index];
   const size = level === 'Easy' ? Math.min(5, baseSize) : baseSize;
   const count = baseCount - (level === 'Easy' ? 1 : 0);
-  const seconds = baseSeconds + (level === 'Easy' ? 5 : 0);
   const target = symbols[Math.floor(Math.random() * symbols.length)];
   const paired = symbols[symbols.indexOf(target) ^ 1];
   const distractors = symbols.filter(item => item !== target);
@@ -38,5 +39,5 @@ export function makeQuestion(index, level = 'Normal') {
       ? lookalikes : distractors;
     return pool[Math.floor(Math.random() * pool.length)];
   }));
-  return { size, count, seconds, target, cells };
+  return { size, count, target, cells };
 }

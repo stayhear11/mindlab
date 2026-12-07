@@ -3,14 +3,10 @@ import { createScoreboard } from '../../shared/puzzle-score.js';
 
 const rounds = [
   [3, 3, 2400], [3, 4, 2500], [4, 4, 2600], [4, 5, 2800],
-  [4, 6, 3000], [5, 6, 3200], [5, 7, 3400], [5, 8, 3600]
+  [4, 6, 3000], [5, 6, 3200], [5, 7, 3400], [5, 8, 3600],
+  [6, 9, 3800], [6, 10, 4000]
 ];
-
-const hardRounds = [
-  [4, 6, 1400], [4, 7, 1500], [5, 7, 1550], [5, 8, 1650],
-  [5, 9, 1750], [6, 9, 1800], [6, 10, 1900], [6, 11, 2000],
-  [7, 12, 2100], [7, 13, 2200]
-];
+const hardCounts = [5, 5, 7, 8, 9, 9, 10, 11, 12, 13];
 
 export function setupRecall(screen) {
   const root = screen.querySelector('#recall');
@@ -58,9 +54,8 @@ export function setupRecall(screen) {
   }
 
   function showRound() {
-    const [size, baseCount, baseDuration] = (level === 'Hard' ? hardRounds : rounds)[round];
-    const count = baseCount - (level === 'Easy' ? 1 : 0);
-    const duration = baseDuration + (level === 'Easy' ? 850 : 0);
+    const [size, baseCount, duration] = rounds[round];
+    const count = level === 'Hard' ? hardCounts[round] : baseCount - (level === 'Easy' ? 1 : 0);
     const positions = Array.from({ length: size * size }, (_, index) => index);
     for (let index = 0; index < count; index++) {
       const other = index + Math.floor(Math.random() * (positions.length - index));
