@@ -1,6 +1,8 @@
 import { symbols, isEquation, createSecret, createOpponent, grade } from './rules.js';
 
-const roundTime = 60_000;
+const roundTime = 90_000;
+const lengthPreviewTime = 2_000;
+const countdownTime = 3_000;
 const revealTime = 3_000;
 const labels = { correct: '자리 일치', present: '기호 일치', absent: '없음' };
 const symbolNames = { '+': '더하기', '×': '곱하기', '÷': '나누기', '-': '빼기', '^': '거듭제곱', '=': '등호' };
@@ -18,12 +20,16 @@ export function setupEqual() {
   const instruction = byId('instruction');
   const clock = byId('clock');
   const bar = byId('time-bar');
+  const opening = byId('equal-opening');
+  const aiSubmission = byId('ai-submission');
+  const aiSubmissionTiles = byId('ai-submission-tiles');
 
   let phase = 'idle';
   let playable = false;
   let length, tiles, secret, opponent, playerSecret, playerMove, aiMove;
   let round, deadline, aiDue, timer, selected, drag, suppressClick, submittedAt;
   let nextRoundAt, nextRoundTimer;
+  let openingRemaining, openingEnd;
 
   function setClock(milliseconds) {
     const seconds = Math.ceil(milliseconds / 1000);
@@ -91,6 +97,8 @@ export function setupEqual() {
     instruction.textContent = phase === 'compose'
       ? '=를 포함해 모든 칸에 서로 다른 타일을 놓고 등식을 완성하세요.'
       : 'AI가 만든 등식을 맞혀 보세요. 같은 타일을 여러 번 쓸 수 있어요.';
+    opening.hidden = true;
+    instruction.hidden = false;
     editor.hidden = false;
     feedback.hidden = true;
     clock.hidden = false;
@@ -101,7 +109,31 @@ export function setupEqual() {
     timer = setInterval(tick, 125);
   }
 
+  function updateOpening() {
+    const now = Date.now();
+    if (!playable || document.hidden) {
+      if (openingEnd !== null) openingRemaining = Math.max(0, openingEnd - now);
+      openingEnd = null;
+      return;
+    }
+    openingEnd ??= now + openingRemaining;
+    const remaining = openingEnd - now;
+    if (remaining <= 0) {
+      startPhase('compose');
+      return;
+    }
+    const previewing = remaining > countdownTime;
+    const headline = previewing ? '이번 대결의 칸 수' : '곧 시작해요';
+    const value = previewing ? length + '칸' : String(Math.ceil(remaining / 1000));
+    if (phaseLabel.textContent !== headline) phaseLabel.textContent = headline;
+    if (opening.textContent !== value) opening.textContent = value;
+  }
+
   function tick() {
+    if (phase === 'opening') {
+      updateOpening();
+      return;
+    }
     if (phase === 'reveal') {
       if (!playable || document.hidden || Date.now() < nextRoundAt) return;
       round++;
@@ -123,21 +155,27 @@ export function setupEqual() {
     }
     if (now >= deadline) {
       setClock(0);
+      if (phase === 'guess' && aiMove) showAiSubmission(grade(aiMove, playerSecret));
       finish('패배', '제한 시간 안에 제출하지 못했어요.');
       return;
     }
     setClock(deadline - (submittedAt ?? now));
   }
 
-  function scoreRow(guess, colors) {
+  function scoreRow(guess, colors, solved = false) {
     const row = document.createElement('div');
     row.className = 'tiles score-row';
+    if (solved) row.classList.add('solved-row');
     row.style.setProperty('--count', length);
     for (const [index, tile] of guess.entries()) {
       const cell = document.createElement('span');
       const color = colors?.[index];
       cell.className = 'tile ' + (color ?? 'filled');
       cell.textContent = tile;
+      if (solved) {
+        cell.style.setProperty('--tile-hue', Math.round(index * 285 / (guess.length - 1)));
+        cell.style.setProperty('--tile-delay', index * 55 + 'ms');
+      }
       if (color) cell.setAttribute('aria-label', tile + ', ' + labels[color]);
       row.append(cell);
     }
@@ -158,6 +196,12 @@ export function setupEqual() {
     byId('rounds').prepend(entry);
   }
 
+  function showAiSubmission(colors) {
+    byId('ai-submission-title').textContent = round + '라운드 · AI 제출 결과';
+    aiSubmissionTiles.replaceChildren(scoreRow(aiMove, colors));
+    aiSubmission.hidden = false;
+  }
+
   function showFeedback() {
     endDrag();
     clearInterval(timer);
@@ -173,12 +217,13 @@ export function setupEqual() {
     const theirs = grade(aiMove, playerSecret);
     opponent.observe(aiMove, theirs);
     appendHistory(mine, theirs);
+    showAiSubmission(theirs);
     const count = colors => colors.filter(color => color === 'correct').length;
     const wins = count(mine) === length;
     const loses = count(theirs) === length;
     if (wins || loses) {
-      if (wins && loses) finish('무승부', '같은 라운드에 둘 다 등식을 맞혔어요.');
-      else if (wins) finish('승리', 'AI의 등식을 모두 맞혔어요.');
+      if (wins && loses) finish('무승부', '같은 라운드에 둘 다 등식을 맞혔어요.', true);
+      else if (wins) finish('승리', 'AI의 등식을 모두 맞혔어요.', true);
       else finish('패배', 'AI가 먼저 내 등식을 맞혔어요.');
       return;
     }
@@ -186,22 +231,23 @@ export function setupEqual() {
     showFeedback();
     phaseLabel.textContent = '채점 결과';
     instruction.textContent = '자리 일치 · 나 ' + count(mine) + '/' + length + '칸 · AI ' + count(theirs) + '/' + length + '칸. 3초 후 다음 추측을 시작해요.';
-    const latest = byId('rounds').firstElementChild.cloneNode(true);
-    latest.firstElementChild.remove();
-    byId('result').append(latest);
+    const label = document.createElement('p');
+    label.textContent = '내 추측';
+    byId('result').append(label, scoreRow(playerMove, mine));
     again.hidden = true;
     nextRoundAt = Date.now() + revealTime;
     nextRoundTimer = setTimeout(tick, revealTime);
   }
 
-  function finish(title, message) {
+  function finish(title, message, solved = false) {
     phase = 'finished';
     showFeedback();
     phaseLabel.textContent = title;
     instruction.textContent = message;
     const label = document.createElement('p');
-    label.textContent = 'AI의 등식';
-    byId('result').append(label, scoreRow(secret));
+    label.textContent = solved ? '모든 칸을 맞혔어요' : 'AI의 등식';
+    const colors = solved ? secret.map(() => 'correct') : undefined;
+    byId('result').append(label, scoreRow(secret, colors, solved));
     again.hidden = false;
     again.focus();
   }
@@ -312,7 +358,7 @@ export function setupEqual() {
     phaseLabel.focus();
     tick();
   });
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
+  document.addEventListener('visibilitychange', () => { if (phase === 'opening' || !document.hidden) tick(); });
   again.addEventListener('click', () => { start(); phaseLabel.focus(); });
 
   function start() {
@@ -324,15 +370,31 @@ export function setupEqual() {
     byId('player-equation-tiles').replaceChildren();
     byId('rounds').replaceChildren();
     byId('history').hidden = true;
-    startPhase('compose');
+    aiSubmission.hidden = true;
+    aiSubmissionTiles.replaceChildren();
+
+    clearInterval(timer);
+    clearTimeout(nextRoundTimer);
+    phase = 'opening';
+    openingRemaining = lengthPreviewTime + countdownTime;
+    openingEnd = null;
+    byId('round').textContent = '';
+    opening.hidden = false;
+    instruction.hidden = true;
+    editor.hidden = true;
+    feedback.hidden = true;
+    clock.hidden = true;
+    bar.parentElement.hidden = true;
+    updateOpening();
+    timer = setInterval(tick, 125);
   }
 
   return {
     start,
     setPlayable(ready) {
       playable = ready;
-      if (ready) tick();
-      else endDrag();
+      if (!ready) endDrag();
+      if (ready || phase === 'opening') tick();
     },
     stop() {
       endDrag();

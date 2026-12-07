@@ -143,7 +143,7 @@ footer { display: flex; align-items: center; justify-content: space-between; mar
 .game-heading h1 { font-size: 1.28rem; letter-spacing: -.06em; }
 .game-heading > span { width: 31px; height: 31px; font-size: 1.45rem; border-radius: 8px; }
 .equal-layout { display: flex; align-items: flex-start; justify-content: center; gap: 12px; }
-.equal-layout .match { flex: 1; max-width: 660px; min-width: 0; }
+.equal-main { flex: 1; max-width: 660px; min-width: 0; }
 .equal-sidebar {
   flex: 0 1 38%;
   min-width: 0;
@@ -193,7 +193,7 @@ footer { display: flex; align-items: center; justify-content: space-between; mar
 @media (orientation: portrait) {
   #equal-layout { display: none; }
 }
-.match, .history {
+.match, .history, .ai-submission {
   border: 1px solid var(--line);
   border-radius: 19px;
   background: var(--panel);
@@ -205,6 +205,17 @@ footer { display: flex; align-items: center; justify-content: space-between; mar
 #clock.urgent { color: #b9293b; }
 .time-track { height: 5px; margin-top: 11px; background: #eeebf5; border-radius: 20px; overflow: hidden; }
 #time-bar { height: 100%; background: #7850e3; }
+#round:empty { display: none; }
+.equal-opening {
+  display: grid;
+  place-items: center;
+  min-height: clamp(124px, 28dvh, 240px);
+  color: var(--purple);
+  font: 900 clamp(3.5rem, 12vmin, 6.5rem)/1 system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.ai-submission { margin-top: 12px; }
+.ai-submission h2 { margin-bottom: 7px; font-size: .94rem; }
 .instruction { margin: 12px 0; color: var(--muted); font-size: .86rem; line-height: 1.5; }
 .tiles { display: grid; grid-template-columns: repeat(var(--count), minmax(0, 1fr)); gap: clamp(3px, 1vw, 7px); }
 .tile {
@@ -257,6 +268,19 @@ footer { display: flex; align-items: center; justify-content: space-between; mar
 .tile.correct, .legend span:first-child { color: #125139; background: #c3ecd4; border-color: #93d9af; }
 .tile.present, .legend span:nth-child(2) { color: #614605; background: #ffe6a5; border-color: #f0cb69; }
 .tile.absent, .legend span:nth-child(3) { color: #852e3e; background: #f9dce1; border-color: #f3bac4; }
+.solved-row .tile {
+  min-height: clamp(42px, 8vmin, 58px);
+  background: linear-gradient(155deg, hsl(var(--tile-hue) 100% 91%), hsl(var(--tile-hue) 92% 75%));
+  border-color: hsl(var(--tile-hue) 72% 54%);
+  color: #261838;
+  box-shadow: 0 3px 9px hsl(var(--tile-hue) 82% 53% / .28);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .solved-row .tile { animation: equal-solved-pop .48s cubic-bezier(.22,.75,.25,1) var(--tile-delay); }
+}
+@keyframes equal-solved-pop {
+  45% { transform: translateY(-5px) scale(1.07); }
+}
 .history { margin-top: 14px; }
 .history-head { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; column-gap: 12px; }
 .legend { display: flex; flex-wrap: wrap; gap: 4px; font-size: .68rem; font-weight: 700; margin-bottom: 10px; }
@@ -325,12 +349,13 @@ dialog::backdrop { background: #1c1639a0; }
   .game-nav .quiet, .editor-actions button, #feedback .primary { min-height: 36px; padding-block: 6px; }
   .equal-layout { gap: 8px; }
   .equal-sidebar { max-height: calc(100dvh - 62px); }
-  .match, .history { padding: 10px; }
+  .match, .history, .ai-submission { padding: 10px; }
   .match-top h2 { font-size: 1.22rem; }
   .instruction { margin: 7px 0; }
   .board .tile { height: 36px; }
   .palette { padding: 4px; margin-top: 7px; }
   .palette .tile { min-height: 34px; }
   .editor-actions, #feedback .primary { margin-top: 8px; }
-  .history { margin-top: 8px; }
+  .history, .ai-submission { margin-top: 8px; }
+  .ai-submission .tile { min-height: 30px; }
 }
