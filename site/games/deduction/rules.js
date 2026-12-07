@@ -15,17 +15,19 @@ export function makeQuestion(index) {
   const answer = shuffle(options);
   const clues = [];
   for (const [i, name] of answer.entries()) {
+    const hasFinalConsonant = (name.charCodeAt(name.length - 1) - 0xac00) % 28 !== 0;
+    const subject = name + (hasFinalConsonant ? '은' : '는');
     for (const [j, other] of answer.entries()) {
       if (i === j) continue;
       if (j > i) {
         clues.push({
-          text: name + ' → ' + other + ' 순서예요.',
+          text: subject + ' ' + other + '보다 앞에 있어요.',
           matches: order => order.indexOf(name) < order.indexOf(other)
         });
       }
       if (index >= 2 && j === i + 1) {
         clues.push({
-          text: other + ' 바로 앞은 ' + name + '예요.',
+          text: subject + ' ' + other + ' 바로 앞에 있어요.',
           matches: order => order.indexOf(name) + 1 === order.indexOf(other)
         });
       }
