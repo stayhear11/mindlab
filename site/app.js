@@ -172,8 +172,6 @@ for (const entry of games) {
   button.addEventListener('click', () => openGame(entry, button));
   select('games').append(button);
 }
-const play = select('play');
-play.addEventListener('click', () => openGame(games[0], play));
 
 async function goBackFromGame() {
   if (!session || dialog.open) return;
@@ -230,7 +228,7 @@ select('reopen').addEventListener('click', () => {
   exitScreen.hidden = true;
   exitButton.hidden = false;
   home.hidden = false;
-  play.focus();
+  select('catalog-title').focus({ preventScroll: true });
   applyPwaUpdate();
 });
 
