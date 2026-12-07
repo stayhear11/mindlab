@@ -14,6 +14,23 @@ const solo = document.querySelector('#solo');
 const dialog = document.querySelector('#dialog');
 const dialogCancel = document.querySelector('#dialog-cancel');
 const dialogOk = document.querySelector('#dialog-ok');
+const standalone = matchMedia('(display-mode: standalone)');
+const isInstalled = () => standalone.matches || navigator.standalone === true;
+let closeWatcher;
+
+function disarmCloseWatcher() {
+  closeWatcher?.destroy();
+  closeWatcher = null;
+}
+
+function armCloseWatcher() {
+  if (closeWatcher || exiting || dialog.open || !isInstalled() || !('CloseWatcher' in window)) return;
+  closeWatcher = new CloseWatcher();
+  closeWatcher.addEventListener('close', () => {
+    closeWatcher = null;
+    handleBackRequest();
+  }, { once: true });
+}
 
 function popup(title, message, confirmLabel = '확인', cancelLabel = '취소') {
   document.querySelector('#dialog-title').textContent = title;
@@ -22,9 +39,13 @@ function popup(title, message, confirmLabel = '확인', cancelLabel = '취소') 
   dialogOk.textContent = confirmLabel;
   dialogCancel.textContent = cancelLabel;
   dialog.returnValue = '';
+  disarmCloseWatcher();
   dialog.showModal();
-  return new Promise(resolve => dialog.addEventListener('close', () =>
-    resolve(dialog.returnValue === 'ok'), { once: true }));
+  return new Promise(resolve => dialog.addEventListener('close', () => {
+    resolve(dialog.returnValue === 'ok');
+    // Let the confirmation handler finish before listening for Back again.
+    queueMicrotask(armCloseWatcher);
+  }, { once: true }));
 }
 
 const select = id => document.getElementById(id);
@@ -182,27 +203,32 @@ function armBack() {
 armBack();
 
 const exitScreen = select('exit-screen');
+const exitButton = select('exit');
 let exiting = false;
 let restoringBack = false;
 
 async function confirmExit() {
+  if (exiting || dialog.open) return;
   if (!await popup('마인드랩을 종료할까요?', '', '종료')) return;
   exiting = true;
   home.hidden = true;
   exitScreen.hidden = false;
+  exitButton.hidden = true;
   select('reopen').focus();
-  const installed = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
-  if (hasPreviousPage && !installed) {
+  if (hasPreviousPage && !isInstalled()) {
     history.go(-2);
   } else {
     history.back();
     window.close();
   }
 }
+exitButton.addEventListener('click', confirmExit);
 select('reopen').addEventListener('click', () => {
   exiting = false;
   armBack();
+  armCloseWatcher();
   exitScreen.hidden = true;
+  exitButton.hidden = false;
   home.hidden = false;
   play.focus();
   applyPwaUpdate();
@@ -217,6 +243,10 @@ window.addEventListener('popstate', () => {
 
 function restoreComplete() {
   restoringBack = false;
+  handleBackRequest();
+}
+
+function handleBackRequest() {
   if (dialog.open) {
     dialog.close('cancel');
   } else if (session) {
@@ -245,6 +275,14 @@ for (const screen of [equalScreen, soloScreen]) {
 select('solo-replay').addEventListener('click', () => {
   session.entry.game.start();
   soloScreen.phase.focus({ preventScroll: true });
+});
+
+// Installed Android PWAs can receive a close request before any history traversal.
+armCloseWatcher();
+window.addEventListener('pageshow', armCloseWatcher);
+standalone.addEventListener('change', () => {
+  if (isInstalled()) armCloseWatcher();
+  else disarmCloseWatcher();
 });
 
 const intro = document.querySelector('#intro');
