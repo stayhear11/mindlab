@@ -9,8 +9,8 @@ function permutations(names) {
     permutations(names.filter((_, j) => i !== j)).map(rest => [name, ...rest]));
 }
 
-export function makeQuestion(index) {
-  const count = index < 2 ? 3 : 4;
+export function makeQuestion(index, level = 'Normal') {
+  const count = level === 'Easy' ? 3 : level === 'Hard' ? (index < 4 ? 5 : 6) : index < 2 ? 3 : 4;
   const options = shuffle(names).slice(0, count);
   const answer = shuffle(options);
   const clues = [];
@@ -25,13 +25,20 @@ export function makeQuestion(index) {
           matches: order => order.indexOf(name) < order.indexOf(other)
         });
       }
-      if (index >= 2 && j === i + 1) {
+      if (level !== 'Easy' && level !== 'Hard' && index >= 2 && j === i + 1) {
         clues.push({
           text: subject + ' ' + other + ' 바로 앞에 있어요.',
           matches: order => order.indexOf(name) + 1 === order.indexOf(other)
         });
       }
-      if (index >= 4 && j > i) {
+      if (level === 'Hard' && j - i >= 2) {
+        const distance = j - i;
+        clues.push({
+          text: name + ' · ' + other + ', 두 사람 사이에 ' + (distance - 1) + '명이 있어요.',
+          matches: order => Math.abs(order.indexOf(name) - order.indexOf(other)) === distance
+        });
+      }
+      if (level !== 'Easy' && index >= 4 && j > i) {
         const nearby = j === i + 1;
         clues.push({
           text: name + ' · ' + other + (nearby ? ' 두 사람은 이웃해요.' : ' 두 사람은 서로 붙어 있지 않아요.'),
@@ -39,7 +46,7 @@ export function makeQuestion(index) {
         });
       }
     }
-    if (index >= 3) {
+    if (level === 'Hard' || (level !== 'Easy' && index >= 3)) {
       const excluded = (i + 1) % count;
       clues.push({
         text: name + '의 자리는 ' + (excluded + 1) + '번째가 아니에요.',

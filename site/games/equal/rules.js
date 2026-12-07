@@ -67,11 +67,11 @@ function shuffle(values) {
   return shuffled;
 }
 
-export function createSecret(length) {
+export function createSecret(length, level = 'Normal') {
   const equations = new Set();
   for (let attempt = 0; attempt < 650 && equations.size < 28; attempt++) {
     const digits = shuffle(symbols.slice(0, 10));
-    const operators = shuffle(symbols.slice(10, -1));
+    const operators = shuffle(level === 'Easy' ? ['+', '-', '×'] : symbols.slice(10, -1));
     const operatorCount = 1 + Math.floor(Math.random() * Math.min(3, (length - 2) >> 1));
     const expressionLength = length - (Math.random() < 0.5 ? 2 : 3);
     const digitCount = expressionLength - operatorCount;
@@ -79,7 +79,7 @@ export function createSecret(length) {
     const cuts = new Set(shuffle(Array.from({ length: digitCount - 1 }, (_, index) => index)).slice(0, operatorCount));
     const expression = digits.slice(0, digitCount).map((digit, index) =>
       digit + (cuts.has(index) ? operators.pop() : '')).join('');
-    if (/\^\d{3}/.test(expression)) continue;
+    if (/\^\d{3}/.test(expression) || (level === 'Hard' && operatorCount < 2)) continue;
     const result = evaluate(expression);
     if (!result || result[0] < 0n || result[0] % result[1] !== 0n) continue;
     const value = result[0] / result[1];

@@ -60,8 +60,8 @@ export function setupFocus(screen) {
 
   const run = createPuzzleRun(screen, root, {
     gameId: 'focus', name: '포커스', total: questionCount,
-    render(index, title) {
-      question = makeQuestion(index);
+    render(index, title, level) {
+      question = makeQuestion(index, level);
       selected = new Set();
       title.textContent = '같은 표적을 모두 찾으세요';
       target.textContent = question.target[0];

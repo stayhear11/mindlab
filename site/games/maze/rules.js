@@ -36,8 +36,10 @@ export function shortestPath(passages, start, exit) {
   return path.reverse();
 }
 
-export function makeMaze(index) {
-  const [width, height, extra] = rounds[index];
+export function makeMaze(index, level = 'Normal') {
+  const [baseWidth, baseHeight, extra] = rounds[index];
+  const width = baseWidth + (level === 'Hard' ? 3 : level === 'Easy' ? -1 : 0);
+  const height = baseHeight + (level === 'Hard' ? 2 : level === 'Easy' ? -1 : 0);
   const passages = Array.from({ length: width * height }, () => ({}));
   const start = 0;
   const exit = passages.length - 1;
@@ -61,7 +63,7 @@ export function makeMaze(index) {
   const walls = passages.flatMap((links, from) => neighbors(from, width, height)
     .filter(to => to.index > from && links[to.name] === undefined)
     .map(to => ({from, to})));
-  for (const {from, to} of shuffle(walls).slice(0, extra)) connect(from, to);
+  for (const {from, to} of shuffle(walls).slice(0, level === 'Hard' ? extra * 2 : level === 'Easy' ? 1 : extra)) connect(from, to);
 
   return { width, height, start, exit, passages, shortest: shortestPath(passages, start, exit) };
 }

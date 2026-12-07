@@ -1,8 +1,11 @@
+import { countdownTime } from '../../shared/difficulty.js';
 import { symbols, isEquation, createSecret, createOpponent, grade } from './rules.js';
 
-const roundTime = 90_000;
-const lengthPreviewTime = 2_000;
-const countdownTime = 3_000;
+const settings = {
+  Easy: { lengths: [6, 7], time: 120_000 },
+  Normal: { lengths: [7, 8], time: 90_000 },
+  Hard: { lengths: [9], time: 60_000 }
+};
 const revealTime = 3_000;
 const labels = { correct: '자리 일치', present: '기호 일치', absent: '없음' };
 const symbolNames = { '+': '더하기', '×': '곱하기', '÷': '나누기', '-': '빼기', '^': '거듭제곱', '=': '등호' };
@@ -28,6 +31,8 @@ export function setupEqual() {
   let phase = 'idle';
   let playable = false;
   let length, tiles, secret, opponent, playerSecret, playerMove, aiMove;
+  let level = 'Normal';
+  let roundTime;
   let round, deadline, aiDue, timer, selected, drag, suppressClick, submittedAt;
   let nextRoundAt, nextRoundTimer;
   let openingRemaining, openingEnd;
@@ -97,7 +102,7 @@ export function setupEqual() {
     const now = Date.now();
     deadline = now + roundTime;
     aiDue = now + 2400 + Math.random() * 3600;
-    byId('round').textContent = length + '칸 · ' + (phase === 'compose' ? '준비' : round + '라운드');
+    byId('round').textContent = level + ' · ' + length + '칸 · ' + (phase === 'compose' ? '준비' : round + '라운드');
     phaseLabel.textContent = phase === 'compose' ? '내 등식 만들기' : 'AI의 등식 추측하기';
     instruction.textContent = phase === 'compose'
       ? '=를 포함해 모든 칸에 서로 다른 타일을 놓고 등식을 완성하세요.'
@@ -128,7 +133,6 @@ export function setupEqual() {
       startPhase('compose');
       return;
     }
-    if (remaining > countdownTime) return;
     countdown.hidden = false;
     const value = String(Math.ceil(remaining / 1000));
     if (countdownValue.textContent !== value) countdownValue.textContent = value;
@@ -366,9 +370,12 @@ export function setupEqual() {
   document.addEventListener('visibilitychange', () => { if (phase === 'opening' || !document.hidden) tick(); });
   again.addEventListener('click', () => { start(); phaseLabel.focus(); });
 
-  function start() {
-    length = 6 + Math.floor(Math.random() * 4);
-    secret = createSecret(length);
+  function start(difficulty = level) {
+    level = difficulty;
+    const { lengths, time } = settings[level];
+    length = lengths[Math.floor(Math.random() * lengths.length)];
+    roundTime = time;
+    secret = createSecret(length, level);
     opponent = createOpponent(length);
     round = 1;
     byId('equal-sidebar').hidden = true;
@@ -381,9 +388,10 @@ export function setupEqual() {
     clearInterval(timer);
     clearTimeout(nextRoundTimer);
     phase = 'opening';
-    openingRemaining = lengthPreviewTime + countdownTime;
+    openingRemaining = countdownTime;
     openingEnd = null;
-    byId('round').textContent = length + '칸 · 준비';
+    byId('round').textContent = level + ' · ' + length + '칸 · 준비';
+    byId('equal-countdown-level').textContent = level;
     phaseLabel.textContent = '곧 시작해요';
     countdown.hidden = true;
     countdownValue.textContent = '';

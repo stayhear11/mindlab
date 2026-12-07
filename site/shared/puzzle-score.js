@@ -4,9 +4,11 @@ export function createScoreboard(screen, gameId, total) {
   const results = screen.querySelector('#solo-results');
   const summary = screen.querySelector('#solo-summary');
   const bestLabel = screen.querySelector('#solo-best');
-  const key = 'mindlab:' + gameId + ':best';
+  const prefix = 'mindlab:' + gameId + ':best';
+  let key = prefix;
   let score = 0;
-  let best = 0;
+  const bestByLevel = new Map();
+  let best;
 
   function loadBest() {
     try {
@@ -16,7 +18,9 @@ export function createScoreboard(screen, gameId, total) {
   }
 
   return {
-    reset() {
+    reset(level = 'Normal') {
+      key = level === 'Normal' ? prefix : prefix + ':' + level.toLowerCase();
+      best = bestByLevel.get(key) ?? 0;
       loadBest();
       score = 0;
       scoreLabel.textContent = '0점';
@@ -31,6 +35,7 @@ export function createScoreboard(screen, gameId, total) {
         best = score;
         try { localStorage.setItem(key, String(best)); } catch { /* Keep the session best in memory. */ }
       }
+      bestByLevel.set(key, best);
       bestLabel.textContent = '최고 기록 ' + best + ' / ' + total;
       results.hidden = false;
     }

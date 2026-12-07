@@ -27,14 +27,14 @@ export function setupMirror(screen) {
 
   const run = createPuzzleRun(screen, root, {
     gameId: 'mirror', name: '미러', total: questionCount,
-    render(index, title) {
-      question = makeQuestion(index);
+    render(index, title, level) {
+      question = makeQuestion(index, level);
       const { size, axis: direction, options } = question;
-      title.textContent = direction === 'vertical' ? '좌우로 뒤집으면?' : '상하로 뒤집으면?';
+      title.textContent = direction === 'both' ? '좌우와 상하를 모두 뒤집으면?' : direction === 'vertical' ? '좌우로 뒤집으면?' : '상하로 뒤집으면?';
       renderShape(source, question.source, size);
       source.parentElement.setAttribute('aria-label', '원래 도형. 색칠된 칸 ' + describe(question.source, size));
       axis.dataset.axis = direction;
-      axis.textContent = direction === 'vertical' ? '좌우 반전' : '상하 반전';
+      axis.textContent = direction === 'both' ? '좌우·상하 반전' : direction === 'vertical' ? '좌우 반전' : '상하 반전';
       choices.replaceChildren(...options.map((cells, index) => {
         const button = document.createElement('button');
         const grid = document.createElement('span');
@@ -63,7 +63,7 @@ export function setupMirror(screen) {
       }
     }
     feedback.textContent = (correct ? '정답! ' : '정답 도형을 표시했어요. ')
-      + (question.axis === 'vertical' ? '행은 그대로, 왼쪽과 오른쪽 열을 바꿔요.' : '열은 그대로, 위쪽과 아래쪽 행을 바꿔요.');
+      + (question.axis === 'both' ? '각 칸을 가로와 세로 반대편으로 옮겨요.' : question.axis === 'vertical' ? '행은 그대로, 왼쪽과 오른쪽 열을 바꿔요.' : '열은 그대로, 위쪽과 아래쪽 행을 바꿔요.');
     feedback.hidden = false;
     run.complete(correct);
   });
