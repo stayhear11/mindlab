@@ -61,7 +61,6 @@
             </div>
             <div class="time-track" aria-hidden="true"><div id="time-bar"></div></div>
             <p id="instruction" class="instruction" aria-live="polite"></p>
-            <p id="equal-opening" class="equal-opening" role="status" hidden></p>
             <div id="editor">
               <div id="board" class="tiles board" aria-label="배치할 칸"></div>
               <div id="palette" class="palette" aria-label="사용할 숫자와 기호"></div>
@@ -87,6 +86,9 @@
             <div id="rounds"></div>
           </section>
         </aside>
+        <div id="equal-countdown" class="equal-countdown" hidden>
+          <p id="equal-countdown-value" role="status" aria-atomic="true"></p>
+        </div>
       </div>
     </section>
   </main>

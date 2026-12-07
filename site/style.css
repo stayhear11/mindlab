@@ -205,13 +205,28 @@ footer { display: flex; align-items: center; justify-content: space-between; mar
 #clock.urgent { color: #b9293b; }
 .time-track { height: 5px; margin-top: 11px; background: #eeebf5; border-radius: 20px; overflow: hidden; }
 #time-bar { height: 100%; background: #7850e3; }
-#round:empty { display: none; }
-.equal-opening {
+#editor[inert] .palette, #editor[inert] .editor-actions { display: none; }
+#editor[inert] { margin-top: 12px; }
+.equal-countdown {
+  position: fixed;
+  z-index: 6;
+  inset: 0;
   display: grid;
   place-items: center;
-  min-height: clamp(124px, 28dvh, 240px);
-  color: var(--purple);
-  font: 900 clamp(3.5rem, 12vmin, 6.5rem)/1 system-ui, sans-serif;
+  background: #21153335;
+  pointer-events: none;
+}
+.equal-countdown p {
+  display: grid;
+  place-items: center;
+  width: clamp(96px, 27vmin, 156px);
+  aspect-ratio: 1;
+  border-radius: 26%;
+  background: #251747;
+  border: 2px solid #ad90ff;
+  box-shadow: 0 12px 36px #1c123a55;
+  color: white;
+  font: 900 clamp(3.5rem, 15vmin, 6.5rem)/1 system-ui, sans-serif;
   font-variant-numeric: tabular-nums;
 }
 .ai-submission { margin-top: 12px; }

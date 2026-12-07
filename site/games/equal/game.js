@@ -20,7 +20,8 @@ export function setupEqual() {
   const instruction = byId('instruction');
   const clock = byId('clock');
   const bar = byId('time-bar');
-  const opening = byId('equal-opening');
+  const countdown = byId('equal-countdown');
+  const countdownValue = byId('equal-countdown-value');
   const aiSubmission = byId('ai-submission');
   const aiSubmissionTiles = byId('ai-submission-tiles');
 
@@ -74,9 +75,7 @@ export function setupEqual() {
     clear.disabled = !tiles.some(Boolean);
   }
 
-  function startPhase(which) {
-    clearTimeout(nextRoundTimer);
-    phase = which;
+  function resetBoard() {
     tiles = Array(length).fill(null);
     board.style.setProperty('--count', length);
     board.replaceChildren(...tiles.map((_, index) => {
@@ -86,6 +85,12 @@ export function setupEqual() {
       return button;
     }));
     selected = null;
+  }
+
+  function startPhase(which) {
+    clearTimeout(nextRoundTimer);
+    phase = which;
+    if (which === 'guess') resetBoard();
     playerMove = null;
     aiMove = null;
     submittedAt = null;
@@ -97,8 +102,9 @@ export function setupEqual() {
     instruction.textContent = phase === 'compose'
       ? '=를 포함해 모든 칸에 서로 다른 타일을 놓고 등식을 완성하세요.'
       : 'AI가 만든 등식을 맞혀 보세요. 같은 타일을 여러 번 쓸 수 있어요.';
-    opening.hidden = true;
+    countdown.hidden = true;
     instruction.hidden = false;
+    editor.inert = false;
     editor.hidden = false;
     feedback.hidden = true;
     clock.hidden = false;
@@ -122,11 +128,10 @@ export function setupEqual() {
       startPhase('compose');
       return;
     }
-    const previewing = remaining > countdownTime;
-    const headline = previewing ? '이번 대결의 칸 수' : '곧 시작해요';
-    const value = previewing ? length + '칸' : String(Math.ceil(remaining / 1000));
-    if (phaseLabel.textContent !== headline) phaseLabel.textContent = headline;
-    if (opening.textContent !== value) opening.textContent = value;
+    if (remaining > countdownTime) return;
+    countdown.hidden = false;
+    const value = String(Math.ceil(remaining / 1000));
+    if (countdownValue.textContent !== value) countdownValue.textContent = value;
   }
 
   function tick() {
@@ -378,10 +383,15 @@ export function setupEqual() {
     phase = 'opening';
     openingRemaining = lengthPreviewTime + countdownTime;
     openingEnd = null;
-    byId('round').textContent = '';
-    opening.hidden = false;
+    byId('round').textContent = length + '칸 · 준비';
+    phaseLabel.textContent = '곧 시작해요';
+    countdown.hidden = true;
+    countdownValue.textContent = '';
     instruction.hidden = true;
-    editor.hidden = true;
+    editor.inert = true;
+    editor.hidden = false;
+    resetBoard();
+    renderTiles();
     feedback.hidden = true;
     clock.hidden = true;
     bar.parentElement.hidden = true;
