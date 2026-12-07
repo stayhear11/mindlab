@@ -10,6 +10,7 @@
   <link rel="icon" href="./assets/icon-192.png">
   <link rel="apple-touch-icon" href="./assets/icon-192.png">
   <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./puzzles.css">
   <script type="module" src="./app.js"></script>
 </head>
 <body>
@@ -52,7 +53,7 @@
         <h2 id="orientation-title" tabindex="-1">가로로 돌려 주세요</h2>
         <p>이퀄은 가로 화면에서 플레이할 수 있어요.</p>
       </div>
-      <div id="equal-start-screen" class="equal-start-screen" hidden>
+      <div id="equal-start-screen" class="game-start-screen" hidden>
         <button id="equal-start" class="primary" type="button">시작</button>
       </div>
       <div id="equal-layout" class="equal-layout" hidden>
@@ -91,6 +92,47 @@
         </aside>
         <div id="equal-countdown" class="equal-countdown" hidden>
           <p id="equal-countdown-value" role="status" aria-atomic="true"></p>
+        </div>
+      </div>
+    </section>
+    <section id="solo" aria-labelledby="solo-title" hidden>
+      <nav class="game-nav">
+        <button id="solo-back" class="quiet" type="button">← 게임 목록</button>
+        <div class="game-heading"><span id="solo-icon" aria-hidden="true"></span><h1 id="solo-title"></h1></div>
+        <button id="solo-help" class="quiet" type="button">게임 방법</button>
+      </nav>
+      <div id="solo-orientation" class="orientation-notice" hidden>
+        <span class="rotate-device" aria-hidden="true"></span>
+        <h2 id="solo-orientation-title" tabindex="-1"></h2>
+      </div>
+      <div id="solo-start-screen" class="game-start-screen" hidden>
+        <button id="solo-start" class="primary" type="button">시작</button>
+      </div>
+      <div id="solo-layout" class="solo-layout" hidden>
+        <header class="puzzle-header">
+          <div class="puzzle-meta"><span id="solo-progress" aria-label="문제 번호"></span><span id="solo-score" aria-label="현재 점수"></span></div>
+          <h2 id="solo-phase" tabindex="-1" aria-live="polite"></h2>
+        </header>
+        <div id="recall" hidden>
+          <p class="puzzle-hint" aria-live="polite"></p>
+          <div class="recall-board" role="group" aria-label="기억할 위치"></div>
+          <div class="puzzle-actions">
+            <button class="primary recall-confirm" type="button" hidden>확인</button>
+            <button class="primary puzzle-next" type="button" hidden>다음 문제</button>
+          </div>
+        </div>
+        <div id="sequence" hidden>
+          <ol class="sequence-row" aria-label="수열"></ol>
+          <div class="sequence-options" role="group" aria-label="선택지"></div>
+          <div class="sequence-review">
+            <p class="sequence-feedback" role="status" hidden></p>
+            <button class="primary puzzle-next" type="button" hidden>다음 문제</button>
+          </div>
+        </div>
+        <div id="solo-results" class="puzzle-results" hidden>
+          <p id="solo-summary"></p>
+          <p id="solo-best"></p>
+          <button id="solo-replay" class="primary" type="button">다시 시작</button>
         </div>
       </div>
     </section>

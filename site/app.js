@@ -1,9 +1,12 @@
 import { requireGameOrientation } from './shared/game-orientation.js';
 import { setupPwa } from './shared/pwa.js';
 import { setupEqual } from './games/equal/game.js';
+import { setupRecall } from './games/recall/game.js';
+import { setupSequence } from './games/sequence/game.js';
 
 const home = document.querySelector('#home');
 const equal = document.querySelector('#equal');
+const solo = document.querySelector('#solo');
 const dialog = document.querySelector('#dialog');
 const dialogCancel = document.querySelector('#dialog-cancel');
 const dialogOk = document.querySelector('#dialog-ok');
@@ -19,80 +22,133 @@ function popup(title, message, confirmLabel = '확인') {
     resolve(dialog.returnValue === 'ok'), { once: true }));
 }
 
-const game = setupEqual();
-const equalLayout = document.querySelector('#equal-layout');
-const startScreen = document.querySelector('#equal-start-screen');
-const startButton = document.querySelector('#equal-start');
-const phaseLabel = document.querySelector('#phase');
-const orientationNotice = document.querySelector('#orientation-notice');
-const howTo = document.querySelector('#how-to');
-let releaseOrientation;
-let matchStarted = false;
+const select = id => document.getElementById(id);
+const equalScreen = {
+  root: equal, layout: select('equal-layout'), startScreen: select('equal-start-screen'),
+  startButton: select('equal-start'), back: select('back'), help: select('how-to'),
+  phase: select('phase'), orientationNotice: select('orientation-notice'),
+  orientationTitle: select('orientation-title')
+};
+const soloScreen = {
+  root: solo, layout: select('solo-layout'), startScreen: select('solo-start-screen'),
+  startButton: select('solo-start'), back: select('solo-back'), help: select('solo-help'),
+  phase: select('solo-phase'), orientationNotice: select('solo-orientation'),
+  orientationTitle: select('solo-orientation-title')
+};
 
-function play() {
+const games = [
+  {
+    name: '이퀄', english: 'Equal', icon: '=', description: '숫자와 연산기호를 배치해 등식 완성', color: 'violet',
+    screen: equalScreen, game: setupEqual(), orientation: 'landscape',
+    help: [
+      '1. 모든 칸을 채워 좌변과 우변이 같은 등식을 만드세요. 처음에는 같은 타일을 두 번 쓸 수 없고 =가 꼭 필요합니다. ^는 거듭제곱입니다.',
+      '2. 타일을 끌어 놓아 배치하거나 교체하세요. 타일을 아래 타일함으로 끌면 뺄 수 있습니다. 탭으로도 조작할 수 있습니다.',
+      '3. 추측에서는 같은 타일을 여러 번 쓸 수 있습니다. 두 쪽이 제출하면 초록은 자리 일치, 노랑은 기호 일치, 빨강은 없음으로 채점합니다.',
+      '4. 등식 만들기와 매 추측의 제한 시간은 각각 1분 30초입니다. 먼저 모든 칸을 맞히면 승리하고, 같은 라운드에 맞히면 무승부입니다.'
+    ]
+  },
+  {
+    name: '리콜', english: 'Recall', icon: '◉', description: '잠깐 빛난 칸의 위치 기억하기', color: 'yellow',
+    screen: soloScreen, game: setupRecall(solo), orientation: 'portrait',
+    help: [
+      '빛나는 칸의 위치를 기억하세요. 불이 꺼지면 같은 위치를 순서에 상관없이 선택하세요.',
+      '표시된 칸 수만큼 고르고 확인을 누르세요. 선택을 다시 누르면 취소할 수 있어요.',
+      '한 문제의 모든 위치를 맞히면 1점이에요. 총 8문제를 풉니다.'
+    ]
+  },
+  {
+    name: '시퀀스', english: 'Sequence', icon: '⋯', description: '숫자 배열의 규칙을 찾아 다음 수 고르기', color: 'blue',
+    screen: soloScreen, game: setupSequence(solo), orientation: 'landscape',
+    help: [
+      '왼쪽부터 다섯 수를 보고 물음표에 들어갈 다음 수를 고르세요.',
+      '보기를 누르면 바로 채점하고 규칙을 보여줘요. 시간 제한 없이 총 10문제를 풉니다.'
+    ]
+  },
+  { name: '디덕션', english: 'Deduction', icon: '◇', description: '논리 추리', color: 'pink' },
+  { name: '미러', english: 'Mirror', icon: '◐', description: '도형 및 공간지각 퍼즐', color: 'mint' },
+  { name: '포커스', english: 'Focus', icon: '⊙', description: '집중력 및 관찰력 테스트', color: 'peach' },
+  { name: '메이즈', english: 'Maze', icon: '⊞', description: '최적 경로 찾기', color: 'blue' }
+];
+
+let session;
+
+function openGame(entry, opener) {
+  if (!entry.game) {
+    popup(entry.name, '미구현');
+    return;
+  }
+  const {screen, game, orientation} = entry;
+  const current = {entry, opener, started: false, ready: false};
+  session = current;
+  if (screen === soloScreen) {
+    solo.dataset.game = entry.english.toLowerCase();
+    select('solo-title').textContent = entry.name;
+    select('solo-icon').textContent = entry.icon;
+    screen.orientationTitle.textContent = orientation === 'portrait' ? '세로로 돌려 주세요' : '가로로 돌려 주세요';
+  }
   home.hidden = true;
-  equal.hidden = false;
+  screen.root.hidden = false;
   document.body.classList.add('in-game');
   window.scrollTo(0, 0);
-  matchStarted = false;
-  releaseOrientation = requireGameOrientation('landscape', ready => {
-    equalLayout.hidden = !ready || !matchStarted;
-    startScreen.hidden = !ready || matchStarted;
-    howTo.hidden = !ready;
-    orientationNotice.hidden = ready;
-    game.setPlayable(ready);
-    if (!ready) {
-      if (!dialog.open) document.querySelector('#orientation-title').focus({ preventScroll: true });
-      return;
-    }
-    if (!dialog.open) (matchStarted ? phaseLabel : startButton).focus({ preventScroll: true });
+  current.release = requireGameOrientation(orientation, ready => {
+    current.ready = ready;
+    screen.layout.hidden = !ready || !current.started;
+    screen.startScreen.hidden = !ready || current.started;
+    screen.help.hidden = !ready;
+    screen.orientationNotice.hidden = ready;
+    game.setPlayable?.(ready);
+    const target = ready ? (current.started ? screen.phase : screen.startButton) : screen.orientationTitle;
+    if (!dialog.open) target.focus({ preventScroll: true });
   });
 }
 
-const games = [
-  ['이퀄', 'Equal', '=', '숫자와 연산기호를 배치해 등식 완성', 'violet'],
-  ['리콜', 'Recall', '◉', '기억력 테스트', 'yellow'],
-  ['시퀀스', 'Sequence', '⋯', '규칙 및 패턴 찾기', 'blue'],
-  ['디덕션', 'Deduction', '◇', '논리 추리', 'pink'],
-  ['미러', 'Mirror', '◐', '도형 및 공간지각 퍼즐', 'mint'],
-  ['포커스', 'Focus', '⊙', '집중력 및 관찰력 테스트', 'peach'],
-  ['메이즈', 'Maze', '⊞', '최적 경로 찾기', 'blue'],
-];
-for (const [name, english, icon, description, color] of games) {
+for (const entry of games) {
+  const {name, english, icon, description, color} = entry;
   const button = document.createElement('button');
   button.className = 'game-card';
   button.innerHTML = `
     <span class="game-icon ${color}" aria-hidden="true">${icon}</span>
     <span class="card-text"><strong>${name}</strong><small>${english}</small><span>${description}</span></span>
     <span class="chevron" aria-hidden="true"></span>`;
-  button.addEventListener('click', english === 'Equal' ? play : () => popup(name, '미구현'));
-  document.querySelector('#games').append(button);
+  button.addEventListener('click', () => openGame(entry, button));
+  select('games').append(button);
 }
-document.querySelector('#play').addEventListener('click', play);
-startButton.addEventListener('click', () => {
-  if (equal.hidden || startScreen.hidden) return;
-  matchStarted = true;
-  startScreen.hidden = true;
-  equalLayout.hidden = false;
-  game.start();
-  phaseLabel.focus({ preventScroll: true });
+const play = select('play');
+play.addEventListener('click', () => openGame(games[0], play));
+
+for (const screen of [equalScreen, soloScreen]) {
+  screen.startButton.addEventListener('click', () => {
+    if (!session?.ready || session.started || session.entry.screen !== screen) return;
+    session.started = true;
+    screen.startScreen.hidden = true;
+    screen.layout.hidden = false;
+    session.entry.game.start();
+    screen.phase.focus({ preventScroll: true });
+  });
+  screen.back.addEventListener('click', async () => {
+    const current = session;
+    const {game} = current.entry;
+    const match = screen === equalScreen ? '대결' : '게임';
+    if (game.active() && !await popup(match + '에서 나갈까요?', '현재 ' + match + '이 종료됩니다.', '나가기')) return;
+    game.stop();
+    current.release();
+    document.body.classList.remove('in-game');
+    screen.root.hidden = true;
+    home.hidden = false;
+    session = null;
+    current.opener.focus();
+    applyPwaUpdate();
+  });
+  screen.help.addEventListener('click', () => {
+    const {name, help} = session.entry;
+    popup(name + ' 게임 방법', help.join('\n\n'));
+  });
+}
+
+select('solo-replay').addEventListener('click', () => {
+  session.entry.game.start();
+  soloScreen.phase.focus({ preventScroll: true });
 });
-document.querySelector('#back').addEventListener('click', async () => {
-  if (game.active() && !await popup('대결에서 나갈까요?', '현재 대결이 종료됩니다.', '나가기')) return;
-  game.stop();
-  releaseOrientation();
-  document.body.classList.remove('in-game');
-  equal.hidden = true;
-  home.hidden = false;
-  document.querySelector('#play').focus();
-  applyPwaUpdate();
-});
-howTo.addEventListener('click', () => popup('이퀄 게임 방법', [
-  '1. 모든 칸을 채워 좌변과 우변이 같은 등식을 만드세요. 처음에는 같은 타일을 두 번 쓸 수 없고 =가 꼭 필요합니다. ^는 거듭제곱입니다.',
-  '2. 타일을 끌어 놓아 배치하거나 교체하세요. 타일을 아래 타일함으로 끌면 뺄 수 있습니다. 탭으로도 조작할 수 있습니다.',
-  '3. 추측에서는 같은 타일을 여러 번 쓸 수 있습니다. 두 쪽이 제출하면 초록은 자리 일치, 노랑은 기호 일치, 빨강은 없음으로 채점합니다.',
-  '4. 등식 만들기와 매 추측의 제한 시간은 각각 1분 30초입니다. 먼저 모든 칸을 맞히면 승리하고, 같은 라운드에 맞히면 무승부입니다.',
-].join('\n\n')));
 
 const intro = document.querySelector('#intro');
 intro.addEventListener('animationend', event => {
