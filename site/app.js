@@ -369,11 +369,26 @@ standalone.addEventListener('change', () => {
   else disarmCloseWatcher();
 });
 
-const intro = document.querySelector('#intro');
-intro.addEventListener('animationend', event => {
-  if (event.target === intro) intro.remove();
-});
-setTimeout(() => intro.remove(), 3000);
+function showLaunchIntro() {
+  if (!isInstalled()) return;
+  const key = 'mindlab:intro-shown';
+  try {
+    if (sessionStorage.getItem(key)) return;
+    sessionStorage.setItem(key, '1');
+  } catch {
+    // Skip the intro when its once-per-window state cannot be kept.
+    return;
+  }
+  const navigationType = performance.getEntriesByType('navigation')[0]?.type;
+  if (navigationType === 'reload' || navigationType === 'back_forward') return;
+  const intro = select('intro');
+  intro.addEventListener('animationend', event => {
+    if (event.target === intro) intro.remove();
+  });
+  intro.hidden = false;
+  setTimeout(() => intro.remove(), 3000);
+}
+showLaunchIntro();
 const applyPwaUpdate = setupPwa(popup, () => !home.hidden && !dialog.open && !history.state?.[backKey]?.game);
 dialog.addEventListener('close', applyPwaUpdate);
 
