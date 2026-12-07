@@ -76,6 +76,7 @@ document.querySelector('#back').addEventListener('click', async () => {
   equal.hidden = true;
   home.hidden = false;
   document.querySelector('#play').focus();
+  applyPwaUpdate();
 });
 howTo.addEventListener('click', () => popup('이퀄 게임 방법', [
   '1. 모든 칸을 채워 좌변과 우변이 같은 등식을 만드세요. 처음에는 같은 타일을 두 번 쓸 수 없고 =가 꼭 필요합니다. ^는 거듭제곱입니다.',
@@ -89,4 +90,5 @@ intro.addEventListener('animationend', event => {
   if (event.target === intro) intro.remove();
 });
 setTimeout(() => intro.remove(), 3000);
-setupPwa(popup);
+const applyPwaUpdate = setupPwa(popup, () => !home.hidden && !dialog.open);
+dialog.addEventListener('close', applyPwaUpdate);

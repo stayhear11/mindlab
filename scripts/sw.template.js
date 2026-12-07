@@ -4,10 +4,11 @@ const urls = __PRECACHE__.map(path => new URL(path, self.registration.scope).hre
 const known = new Set(urls);
 const index = new URL('./index.html', self.registration.scope).href;
 self.addEventListener('install', event => {
-  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(urls.map(url => new Request(url, {cache: 'reload'})))));
-});
-self.addEventListener('message', event => {
-  if (event.data === 'SKIP_WAITING') event.waitUntil(self.skipWaiting());
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE);
+    await cache.addAll(urls.map(url => new Request(url, {cache: 'reload'})));
+    await self.skipWaiting();
+  })());
 });
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
