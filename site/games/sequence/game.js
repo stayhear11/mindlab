@@ -25,6 +25,8 @@ export function setupSequence(screen) {
     question = makeQuestion(index, level);
     score.showRound(index + 1);
     title.textContent = '다음에 올 수는?';
+    row.style.setProperty('--sequence-columns', question.terms.length + 1);
+    options.style.setProperty('--sequence-columns', question.options.length);
     renderTerms('?');
     feedback.hidden = true;
     next.hidden = true;
