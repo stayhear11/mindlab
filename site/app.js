@@ -1,3 +1,4 @@
+import { requireGameOrientation } from './shared/game-orientation.js';
 import { setupPwa } from './shared/pwa.js';
 import { setupEqual } from './games/equal/game.js';
 
@@ -19,12 +20,32 @@ function popup(title, message, confirmLabel = '확인') {
 }
 
 const game = setupEqual();
+const equalLayout = document.querySelector('#equal-layout');
+const orientationNotice = document.querySelector('#orientation-notice');
+const howTo = document.querySelector('#how-to');
+let releaseOrientation;
+
 function play() {
   home.hidden = true;
   equal.hidden = false;
+  document.body.classList.add('in-game');
   window.scrollTo(0, 0);
-  game.start();
-  document.querySelector('#equal-title').focus();
+  let started = false;
+  releaseOrientation = requireGameOrientation('landscape', ready => {
+    equalLayout.hidden = !ready;
+    howTo.hidden = !ready;
+    orientationNotice.hidden = ready;
+    game.setPlayable(ready);
+    if (!ready) {
+      if (!dialog.open) document.querySelector('#orientation-title').focus({ preventScroll: true });
+      return;
+    }
+    if (!started) {
+      game.start();
+      started = true;
+    }
+    if (!dialog.open) document.querySelector('#phase').focus({ preventScroll: true });
+  });
 }
 
 const games = [
@@ -50,11 +71,13 @@ document.querySelector('#play').addEventListener('click', play);
 document.querySelector('#back').addEventListener('click', async () => {
   if (game.active() && !await popup('대결에서 나갈까요?', '현재 대결이 종료됩니다.', '나가기')) return;
   game.stop();
+  releaseOrientation();
+  document.body.classList.remove('in-game');
   equal.hidden = true;
   home.hidden = false;
   document.querySelector('#play').focus();
 });
-document.querySelector('#how-to').addEventListener('click', () => popup('이퀄 게임 방법', [
+howTo.addEventListener('click', () => popup('이퀄 게임 방법', [
   '1. 모든 칸을 채워 좌변과 우변이 같은 등식을 만드세요. 처음에는 같은 타일을 두 번 쓸 수 없고 =가 꼭 필요합니다. ^는 거듭제곱입니다.',
   '2. 타일을 끌어 놓아 배치하거나 교체하세요. 타일을 아래 타일함으로 끌면 뺄 수 있습니다. 탭으로도 조작할 수 있습니다.',
   '3. 추측에서는 같은 타일을 여러 번 쓸 수 있습니다. 두 쪽이 제출하면 초록은 자리 일치, 노랑은 기호 일치, 빨강은 없음으로 채점합니다.',

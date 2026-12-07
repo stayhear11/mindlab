@@ -20,6 +20,7 @@ export function setupEqual() {
   const bar = byId('time-bar');
 
   let phase = 'idle';
+  let playable = false;
   let length, tiles, secret, opponent, playerSecret, playerMove, aiMove;
   let round, deadline, aiDue, timer, selected, drag, suppressClick, submittedAt;
 
@@ -104,6 +105,7 @@ export function setupEqual() {
     if (!aiMove && now >= aiDue) aiMove = phase === 'compose' ? secret : opponent.guess();
     if (playerMove && aiMove) {
       if (phase === 'compose') {
+        if (!playable) return;
         playerSecret = playerMove;
         startPhase('guess');
         phaseLabel.focus();
@@ -197,7 +199,7 @@ export function setupEqual() {
   }
 
   function place(source, target) {
-    if (playerMove || (phase !== 'compose' && phase !== 'guess')) return;
+    if (!playable || playerMove || (phase !== 'compose' && phase !== 'guess')) return;
     if (typeof source === 'number') {
       if (target === null) tiles[source] = null;
       else [tiles[source], tiles[target]] = [tiles[target], tiles[source]];
@@ -289,10 +291,14 @@ export function setupEqual() {
   submit.addEventListener('click', () => {
     const now = Date.now();
     if (now >= deadline) { tick(); return; }
-    if (submit.disabled || playerMove) return;
+    if (!playable || submit.disabled || playerMove) return;
     endDrag();
     playerMove = [...tiles];
     submittedAt = now;
+    if (phase === 'compose') {
+      byId('player-equation-tiles').replaceChildren(scoreRow(playerMove));
+      byId('equal-sidebar').hidden = false;
+    }
     editor.hidden = true;
     instruction.textContent = '제출 완료 · AI의 제출을 기다리는 중';
     phaseLabel.focus();
@@ -307,6 +313,8 @@ export function setupEqual() {
     secret = createSecret(length);
     opponent = createOpponent(length);
     round = 1;
+    byId('equal-sidebar').hidden = true;
+    byId('player-equation-tiles').replaceChildren();
     byId('rounds').replaceChildren();
     byId('history').hidden = true;
     startPhase('compose');
@@ -314,6 +322,11 @@ export function setupEqual() {
 
   return {
     start,
+    setPlayable(ready) {
+      playable = ready;
+      if (ready) tick();
+      else endDrag();
+    },
     stop() { endDrag(); clearInterval(timer); phase = 'idle'; },
     active() { return phase !== 'idle' && phase !== 'finished'; },
   };

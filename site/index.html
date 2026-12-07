@@ -42,30 +42,46 @@
       </section>
     </div>
     <section id="equal" aria-labelledby="equal-title" hidden>
-      <nav class="game-nav"><button id="back" class="quiet">← 게임 목록</button><button id="how-to" class="quiet">게임 방법</button></nav>
-      <div class="game-heading"><span aria-hidden="true">=</span><div><h1 id="equal-title" tabindex="-1">이퀄</h1><p>AI 1:1 대결</p></div></div>
-      <div class="match">
-        <div class="match-top">
-          <div><p id="round"></p><h2 id="phase" tabindex="-1"></h2></div>
-          <output id="clock" aria-live="off" aria-label="남은 시간">1:00</output>
-        </div>
-        <div class="time-track" aria-hidden="true"><div id="time-bar"></div></div>
-        <p id="instruction" class="instruction" aria-live="polite"></p>
-        <div id="editor">
-          <div id="board" class="tiles board" aria-label="배치할 칸"></div>
-          <div id="palette" class="palette" aria-label="사용할 숫자와 기호"></div>
-          <div class="editor-actions"><button id="clear" class="quiet">비우기</button><button id="submit" class="primary" disabled>제출</button></div>
-        </div>
-        <div id="feedback" hidden>
-          <div id="result"></div>
-          <button id="next" class="primary" hidden>다음 추측</button>
-          <button id="again" class="primary" hidden>다시 대결</button>
-        </div>
+      <nav class="game-nav">
+        <button id="back" class="quiet">← 게임 목록</button>
+        <div class="game-heading"><span aria-hidden="true">=</span><h1 id="equal-title">이퀄</h1></div>
+        <button id="how-to" class="quiet" hidden>게임 방법</button>
+      </nav>
+      <div id="orientation-notice" class="orientation-notice" hidden>
+        <span class="rotate-device" aria-hidden="true"></span>
+        <h2 id="orientation-title" tabindex="-1">가로로 돌려 주세요</h2>
+        <p>이퀄은 가로 화면에서 플레이할 수 있어요.</p>
       </div>
-      <section id="history" class="history" hidden>
-        <div class="history-head"><h2>라운드 기록</h2><div class="legend"><span>자리 일치</span><span>기호 일치</span><span>없음</span></div></div>
-        <div id="rounds"></div>
-      </section>
+      <div id="equal-layout" class="equal-layout" hidden>
+        <div class="match">
+          <div class="match-top">
+            <div><p id="round"></p><h2 id="phase" tabindex="-1"></h2></div>
+            <output id="clock" aria-live="off" aria-label="남은 시간">1:00</output>
+          </div>
+          <div class="time-track" aria-hidden="true"><div id="time-bar"></div></div>
+          <p id="instruction" class="instruction" aria-live="polite"></p>
+          <div id="editor">
+            <div id="board" class="tiles board" aria-label="배치할 칸"></div>
+            <div id="palette" class="palette" aria-label="사용할 숫자와 기호"></div>
+            <div class="editor-actions"><button id="clear" class="quiet">비우기</button><button id="submit" class="primary" disabled>제출</button></div>
+          </div>
+          <div id="feedback" hidden>
+            <div id="result"></div>
+            <button id="next" class="primary" hidden>다음 추측</button>
+            <button id="again" class="primary" hidden>다시 대결</button>
+          </div>
+        </div>
+        <aside id="equal-sidebar" class="equal-sidebar" hidden>
+          <section id="player-equation" aria-labelledby="player-equation-title">
+            <h2 id="player-equation-title">내가 제출한 등식</h2>
+            <div id="player-equation-tiles"></div>
+          </section>
+          <section id="history" class="history" hidden>
+            <div class="history-head"><h2>라운드 기록</h2><div class="legend"><span>자리 일치</span><span>기호 일치</span><span>없음</span></div></div>
+            <div id="rounds"></div>
+          </section>
+        </aside>
+      </div>
     </section>
   </main>
   <footer><small id="version"></small><button id="update" class="quiet" hidden>새 버전 적용</button></footer>
