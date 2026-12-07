@@ -15,11 +15,12 @@ const dialog = document.querySelector('#dialog');
 const dialogCancel = document.querySelector('#dialog-cancel');
 const dialogOk = document.querySelector('#dialog-ok');
 
-function popup(title, message, confirmLabel = '확인') {
+function popup(title, message, confirmLabel = '확인', cancelLabel = '취소') {
   document.querySelector('#dialog-title').textContent = title;
   document.querySelector('#dialog-copy').textContent = message;
   dialogCancel.hidden = confirmLabel === '확인';
   dialogOk.textContent = confirmLabel;
+  dialogCancel.textContent = cancelLabel;
   dialog.returnValue = '';
   dialog.showModal();
   return new Promise(resolve => dialog.addEventListener('close', () =>
@@ -153,6 +154,78 @@ for (const entry of games) {
 const play = select('play');
 play.addEventListener('click', () => openGame(games[0], play));
 
+async function goBackFromGame() {
+  if (!session || dialog.open) return;
+  const current = session;
+  const {game, screen} = current.entry;
+  const message = game.active() ? '진행 중인 게임이 종료됩니다.' : '게임 목록으로 돌아갑니다.';
+  if (!await popup('뒤로 돌아가겠어요?', message, '돌아가기', '계속 플레이')) return;
+  game.stop();
+  current.release();
+  document.body.classList.remove('in-game');
+  screen.root.hidden = true;
+  home.hidden = false;
+  session = null;
+  current.opener.focus();
+  applyPwaUpdate();
+}
+
+// Keep one same-document history entry for the device/browser Back action.
+const backKey = 'mindlabBack';
+const initialState = history.state;
+const hasPreviousPage = initialState?.[backKey]?.hasPreviousPage ?? history.length > 1;
+function armBack() {
+  if (!history.state?.[backKey]) {
+    history.pushState({ ...history.state, [backKey]: { hasPreviousPage } }, '');
+  }
+}
+armBack();
+
+const exitScreen = select('exit-screen');
+let exiting = false;
+let restoringBack = false;
+
+async function confirmExit() {
+  if (!await popup('마인드랩을 종료할까요?', '', '종료')) return;
+  exiting = true;
+  home.hidden = true;
+  exitScreen.hidden = false;
+  select('reopen').focus();
+  const installed = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  if (hasPreviousPage && !installed) {
+    history.go(-2);
+  } else {
+    history.back();
+    window.close();
+  }
+}
+select('reopen').addEventListener('click', () => {
+  exiting = false;
+  armBack();
+  exitScreen.hidden = true;
+  home.hidden = false;
+  play.focus();
+  applyPwaUpdate();
+});
+
+window.addEventListener('popstate', () => {
+  if (exiting || history.state?.[backKey] || restoringBack) return;
+  restoringBack = true;
+  window.addEventListener('popstate', restoreComplete, { once: true });
+  history.forward();
+});
+
+function restoreComplete() {
+  restoringBack = false;
+  if (dialog.open) {
+    dialog.close('cancel');
+  } else if (session) {
+    goBackFromGame();
+  } else {
+    confirmExit();
+  }
+}
+
 for (const screen of [equalScreen, soloScreen]) {
   screen.startButton.addEventListener('click', () => {
     if (!session?.ready || session.started || session.entry.screen !== screen) return;
@@ -162,20 +235,7 @@ for (const screen of [equalScreen, soloScreen]) {
     session.entry.game.start();
     screen.phase.focus({ preventScroll: true });
   });
-  screen.back.addEventListener('click', async () => {
-    const current = session;
-    const {game} = current.entry;
-    const match = screen === equalScreen ? '대결' : '게임';
-    if (game.active() && !await popup(match + '에서 나갈까요?', '현재 ' + match + '이 종료됩니다.', '나가기')) return;
-    game.stop();
-    current.release();
-    document.body.classList.remove('in-game');
-    screen.root.hidden = true;
-    home.hidden = false;
-    session = null;
-    current.opener.focus();
-    applyPwaUpdate();
-  });
+  screen.back.addEventListener('click', goBackFromGame);
   screen.help.addEventListener('click', () => {
     const {name, help} = session.entry;
     popup(name + ' 게임 방법', help.join('\n\n'));

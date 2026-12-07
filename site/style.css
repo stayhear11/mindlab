@@ -386,3 +386,8 @@ dialog::backdrop { background: #1c1639a0; }
   .history, .ai-submission { margin-top: 8px; }
   .ai-submission .tile { min-height: 30px; }
 }
+
+#exit-screen { text-align: center; padding: 32px 16px; }
+#exit-screen p { margin: 12px 0 20px; color: var(--muted); }
+#dialog-copy:empty { display: none; }
+#dialog-title + #dialog-copy:empty + .dialog-actions { margin-top: 16px; }
