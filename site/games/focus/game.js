@@ -14,7 +14,8 @@ export function setupFocus(screen) {
   const target = root.querySelector('.focus-target-symbol');
   const selection = root.querySelector('.focus-selection');
   const submit = root.querySelector('.focus-submit');
-  const toast = screen.querySelector('.focus-toast');
+  const status = root.querySelector('.focus-status');
+  const toast = status.querySelector('.focus-toast');
   const clock = screen.querySelector('#focus-clock');
   const title = screen.querySelector('#solo-phase');
   const progress = screen.querySelector('#solo-progress');
@@ -85,6 +86,7 @@ export function setupFocus(screen) {
     summary.textContent = '완주 시간 ' + formatTime(duration);
     bestLabel.textContent = '최고 기록 ' + formatTime(best);
     results.hidden = false;
+    results.append(toast);
     replay.focus({ preventScroll: true });
   }
 
@@ -109,19 +111,20 @@ export function setupFocus(screen) {
       showToast('error', '실패 · 다시 골라 주세요');
       return;
     }
-    showToast('success', '성공');
     index++;
     if (index === total) finish(elapsed(submittedAt));
     else {
       showRound();
       title.focus({ preventScroll: true });
     }
+    showToast('success', '성공');
   });
 
   return {
     start(difficulty) {
       clearTimeout(toastTimer);
       toast.textContent = '';
+      if (toast.parentElement !== status) status.append(toast);
       index = 0;
       level = difficulty;
       total = shortPuzzleRounds[level];

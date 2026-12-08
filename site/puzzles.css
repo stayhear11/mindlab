@@ -269,7 +269,7 @@
   background: var(--puzzle-soft);
 }
 .focus-selection { color: var(--muted); font-size: .84rem; }
-.focus-actions { grid-template-columns: auto minmax(100px, 1fr); gap: 12px; align-items: center; }
+.focus-actions { grid-template-columns: auto minmax(100px, 1fr); gap: 12px; align-items: center; margin-top: 4px; }
 .focus-board {
   display: grid;
   grid-template-columns: repeat(var(--side), minmax(0, 1fr));
@@ -293,22 +293,23 @@
   border-color: var(--puzzle-ink);
   box-shadow: inset 0 0 0 1px var(--puzzle-ink);
 }
+.focus-status { display: grid; place-items: center; min-height: 32px; margin-top: 4px; }
 .focus-toast {
-  position: fixed;
-  z-index: 5;
-  inset: max(12px, env(safe-area-inset-top)) 12px auto;
   width: fit-content;
   margin-inline: auto;
-  padding: 9px 15px;
+  padding: 5px 12px;
   border-radius: 10px;
   background: #176052;
   color: white;
   font-size: .88rem;
   font-weight: 750;
-  pointer-events: none;
+  text-align: center;
 }
 .focus-toast[data-outcome="error"] { background: #943a32; }
-.focus-toast:empty { opacity: 0; }
+.focus-toast:empty { padding: 0; }
+@media (max-width: 360px) {
+  #solo[data-game="focus"] .game-nav button { padding-inline: 7px; font-size: .8rem; }
+}
 
 #solo[data-game="maze"] {
   --puzzle-ink: #204b80;
