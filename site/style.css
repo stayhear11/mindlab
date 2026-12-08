@@ -443,7 +443,7 @@ dialog::backdrop { background: #1c1639a0; }
   .ai-submission .tile { min-height: 30px; }
 }
 
-#exit-screen { text-align: center; padding: 32px 16px; }
-#exit-screen p { margin: 12px 0 20px; color: var(--muted); }
+#menu-entry { display: grid; place-items: center; min-height: min(56svh, 350px); }
+#open-menu { min-height: 46px; padding-inline: 22px; }
 #dialog-copy:empty { display: none; }
 #dialog-title + #dialog-copy:empty + .dialog-actions { margin-top: 16px; }

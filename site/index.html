@@ -22,10 +22,12 @@
     <a class="brand" href="./"><img src="./assets/tiles-192.png" width="38" height="38" alt=""> 마인드랩</a>
     <div class="header-actions">
       <button id="install" class="install">↓ 앱 설치</button>
-      <button id="exit" class="quiet" type="button">종료</button>
     </div>
   </header>
   <main>
+    <div id="menu-entry" hidden>
+      <button id="open-menu" class="primary" type="button">게임 목록 열기</button>
+    </div>
     <div id="home">
       <section class="hero">
         <div>
@@ -188,11 +190,6 @@
           <button id="solo-replay" class="primary" type="button">다시 시작</button>
         </div>
       </div>
-    </section>
-    <section id="exit-screen" hidden>
-      <h1>마인드랩 종료</h1>
-      <p>앱 화면이 열려 있으면 뒤로가기를 한 번 더 눌러 닫을 수 있어요.</p>
-      <button id="reopen" class="primary" type="button">다시 열기</button>
     </section>
   </main>
   <footer><small id="version"></small></footer>

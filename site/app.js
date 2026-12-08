@@ -49,8 +49,11 @@ function popup(title, message, confirmLabel = '확인', cancelLabel = '취소') 
   return new Promise(resolve => dialog.addEventListener('close', () => {
     game?.setPaused?.(false);
     resolve(dialog.returnValue === 'ok');
-    // Let the confirmation handler finish before listening for Back again.
-    queueMicrotask(armCloseWatcher);
+    // Apply pending navigation decisions before resuming Back and update handling.
+    queueMicrotask(() => {
+      armCloseWatcher();
+      applyPwaUpdate();
+    });
   }, { once: true }));
 }
 
@@ -144,7 +147,9 @@ function openGame(entry, opener, { fromHistory = false } = {}) {
     return;
   }
   if (!fromHistory) {
-    armBack();
+    exiting = false;
+    armBack(navigator.userActivation?.hasBeenActive === true);
+    armCloseWatcher();
     history.pushState({
       ...history.state,
       [backKey]: { hasPreviousPage, game: entry.english },
@@ -220,48 +225,56 @@ async function goBackFromGame() {
 
 // Keep the exit confirmation entry separate from player-initiated game navigation.
 const backKey = 'mindlabBack';
-const initialState = history.state;
+const initialRoute = history.state?.[backKey];
 const linkedGame = location.hash.match(/^#game=([a-z]+)$/)?.[1];
-const hasPreviousPage = initialState?.[backKey]?.hasPreviousPage ?? history.length > 1;
-function armBack() {
-  if (!history.state?.[backKey]) {
-    const url = new URL(location.href);
-    if (url.hash.startsWith('#game=')) url.hash = '';
-    history.pushState({ ...history.state, [backKey]: { hasPreviousPage } }, '', url);
-  }
-}
-armBack();
-
-const exitScreen = select('exit-screen');
-const exitButton = select('exit');
+const hasPreviousPage = initialRoute?.hasPreviousPage ?? history.length > 1;
+const menuEntry = select('menu-entry');
 let exiting = false;
+
+function armBack(fromInteraction = false) {
+  const route = history.state?.[backKey];
+  if (route) {
+    if (fromInteraction && !route.entered) {
+      history.replaceState({ ...history.state, [backKey]: { ...route, entered: true } }, '');
+    }
+    return;
+  }
+
+  const url = new URL(location.href);
+  if (url.hash.startsWith('#game=')) url.hash = '';
+  history.pushState({ ...history.state, [backKey]: { hasPreviousPage, entered: fromInteraction } }, '', url);
+}
+
+// Samsung Internet can skip a history entry added before the first user gesture.
+const needsMenuEntry = isInstalled() && /SamsungBrowser\//i.test(navigator.userAgent) &&
+  !initialRoute?.entered && !initialRoute?.game && !linkedGame;
+if (needsMenuEntry) {
+  home.hidden = true;
+  menuEntry.hidden = false;
+} else {
+  armBack();
+}
+
+select('open-menu').addEventListener('click', () => {
+  armBack(true);
+  menuEntry.hidden = true;
+  home.hidden = false;
+  select('catalog-title').focus({ preventScroll: true });
+  applyPwaUpdate();
+});
 
 async function confirmExit() {
   if (exiting || dialog.open) return;
   if (!await popup('마인드랩을 종료할까요?', '', '종료')) return;
   exiting = true;
-  home.hidden = true;
-  exitScreen.hidden = false;
-  exitButton.hidden = true;
-  select('reopen').focus();
+  const hasGuard = Boolean(history.state?.[backKey]);
   if (hasPreviousPage && !isInstalled()) {
-    history.go(-2);
+    history.go(hasGuard ? -2 : -1);
   } else {
-    history.back();
+    if (hasGuard) history.back();
     window.close();
   }
 }
-exitButton.addEventListener('click', confirmExit);
-select('reopen').addEventListener('click', () => {
-  exiting = false;
-  armBack();
-  armCloseWatcher();
-  exitScreen.hidden = true;
-  exitButton.hidden = false;
-  home.hidden = false;
-  select('catalog-title').focus({ preventScroll: true });
-  applyPwaUpdate();
-});
 
 window.addEventListener('popstate', () => {
   if (exiting) return;
@@ -377,8 +390,8 @@ standalone.addEventListener('change', () => {
 
 const intro = select('intro');
 const applyPwaUpdate = setupPwa(popup, () =>
-  (intro.hidden || !intro.isConnected) && !home.hidden && !dialog.open && !history.state?.[backKey]?.game);
-dialog.addEventListener('close', applyPwaUpdate);
+  (intro.hidden || !intro.isConnected) && (!home.hidden || !menuEntry.hidden) &&
+  !exiting && !dialog.open && !history.state?.[backKey]?.game);
 
 function showLaunchIntro() {
   if (!isInstalled()) return;
@@ -406,8 +419,8 @@ function showLaunchIntro() {
 }
 showLaunchIntro();
 
-if (initialState?.[backKey]?.game) {
-  restoreGame(initialState[backKey].game);
+if (initialRoute?.game) {
+  restoreGame(initialRoute.game);
 } else if (linkedGame) {
   const entry = games.find(game => game.english.toLowerCase() === linkedGame);
   if (entry) openGame(entry, gameButtons.get(entry.english).button);
