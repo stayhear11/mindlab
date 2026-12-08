@@ -12,7 +12,6 @@ export function setupMaze(screen) {
   pawn.setAttribute('aria-hidden', 'true');
   let maze, current, steps, drag;
   let suppressClick = false;
-  let playable = false;
 
   function paint() {
     const playing = run.answering();
@@ -36,7 +35,14 @@ export function setupMaze(screen) {
 
   const run = createPuzzleRun(screen, root, {
     gameId: 'maze', name: '메이즈', total: questionCount,
+    roundSeconds: 60,
+    onTimeout() {
+      feedback.textContent = '시간 초과! 보라색 선이 최단 경로예요.';
+      finishRound(false);
+      paint();
+    },
     render(index, title, level) {
+      drag = null;
       maze = makeMaze(index, level);
       title.textContent = '출구까지 가장 짧게 이동하세요';
       board.style.setProperty('--columns', maze.width);
@@ -78,8 +84,19 @@ export function setupMaze(screen) {
     }
   }
 
+  function finishRound(optimal) {
+    feedback.hidden = false;
+    if (!optimal) {
+      for (const [index, cell] of maze.shortest.slice(1).entries()) {
+        drawStep(maze.shortest[index], cell, 'shortest-line', Math.min(index, 24) * 30);
+      }
+    }
+    run.complete(optimal);
+    reset.hidden = true;
+  }
+
   function move(next) {
-    if (!run.answering() || !playable || !Object.values(maze.passages[current]).includes(next)) return false;
+    if (!run.acceptingInput() || !Object.values(maze.passages[current]).includes(next)) return false;
     drawStep(current, next, 'player-line');
     current = next;
     steps++;
@@ -89,15 +106,8 @@ export function setupMaze(screen) {
       feedback.textContent = optimal
         ? '최단 경로! ' + steps + '번 만에 도착했어요.'
         : steps + '번 만에 도착했어요. 보라색 선이 최단 경로 ' + minimum + '번이에요.';
-      feedback.hidden = false;
-      if (!optimal) {
-        for (const [index, cell] of maze.shortest.slice(1).entries()) {
-          drawStep(maze.shortest[index], cell, 'shortest-line', Math.min(index, 24) * 30);
-        }
-      }
-      run.complete(optimal);
+      finishRound(optimal);
       board.classList.add('maze-arrived');
-      reset.hidden = true;
     }
     paint();
     return true;
@@ -113,7 +123,7 @@ export function setupMaze(screen) {
   });
 
   board.addEventListener('pointerdown', event => {
-    if (!event.isPrimary || event.button !== 0 || !run.answering() || !playable) return;
+    if (!event.isPrimary || event.button !== 0 || !run.acceptingInput()) return;
     suppressClick = false;
     const tile = event.target.closest('[data-cell]');
     if (!tile || tile.disabled) return;
@@ -121,7 +131,7 @@ export function setupMaze(screen) {
   });
 
   function followPointer(event) {
-    if (!drag || drag.id !== event.pointerId || !playable || !run.answering()) return;
+    if (!drag || drag.id !== event.pointerId || !run.acceptingInput()) return;
     const distance = Math.hypot(event.clientX - drag.x, event.clientY - drag.y);
     if (!drag.active) {
       if (distance < 6) return;
@@ -163,7 +173,7 @@ export function setupMaze(screen) {
   }
 
   reset.addEventListener('click', () => {
-    if (!run.answering() || !playable) return;
+    if (!run.acceptingInput()) return;
     resetPosition();
     board.focus({ preventScroll: true });
   });
@@ -172,7 +182,7 @@ export function setupMaze(screen) {
     ...run,
     stop() { drag = null; run.stop(); },
     setPlayable(ready) {
-      playable = ready;
+      run.setPlayable(ready);
       if (!ready) drag = null;
     }
   };

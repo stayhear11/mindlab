@@ -2,11 +2,12 @@ import { countdownTime } from '../../shared/difficulty.js';
 import { symbols, isEquation, createSecret, createOpponent, grade } from './rules.js';
 
 const settings = {
-  Easy: { lengths: [6, 7], guessTime: 120_000 },
-  Normal: { lengths: [7, 8], guessTime: 90_000 },
-  Hard: { lengths: [9], guessTime: 60_000 }
+  Easy: { lengths: [6, 7] },
+  Normal: { lengths: [7, 8] },
+  Hard: { lengths: [9] }
 };
 const composeTime = 120_000;
+const guessTime = 60_000;
 const revealTime = 3_000;
 const labels = { correct: '자리 일치', present: '기호 일치', absent: '없음' };
 const symbolNames = { '+': '더하기', '×': '곱하기', '÷': '나누기', '-': '빼기', '^': '거듭제곱', '=': '등호' };
@@ -107,7 +108,7 @@ export function setupEqual(onOpeningChange) {
     const wasOpening = phase === 'opening';
     phase = which;
     if (wasOpening) onOpeningChange?.();
-    roundTime = which === 'compose' ? composeTime : settings[level].guessTime;
+    roundTime = which === 'compose' ? composeTime : guessTime;
     if (which === 'guess') resetBoard();
     playerMove = null;
     aiMove = null;

@@ -1,17 +1,13 @@
-import { createScoreboard } from '../../shared/puzzle-score.js';
+import { createPuzzleRun } from '../../shared/puzzle-run.js';
 import { makeQuestion, questionCount } from './rules.js';
 
 export function setupSequence(screen) {
   const root = screen.querySelector('#sequence');
-  const title = screen.querySelector('#solo-phase');
   const row = root.querySelector('.sequence-row');
   const options = root.querySelector('.sequence-options');
   const pattern = root.querySelector('.sequence-pattern');
   const feedback = root.querySelector('.sequence-feedback');
-  const next = root.querySelector('.puzzle-next');
-  const score = createScoreboard(screen, 'sequence', questionCount);
-  let phase = 'idle';
-  let index, question, level;
+  let question;
 
   function renderTerms(last) {
     row.replaceChildren(...[...question.terms, last].map(value => {
@@ -21,17 +17,14 @@ export function setupSequence(screen) {
     }));
   }
 
-  function showQuestion() {
-    phase = 'answering';
+  function showQuestion(index, title, level) {
     question = makeQuestion(index, level);
-    score.showRound(index + 1);
     title.textContent = '다음에 올 수는?';
     row.style.setProperty('--sequence-columns', question.terms.length + 1);
     options.style.setProperty('--sequence-columns', question.options.length);
     renderTerms('?');
     feedback.hidden = true;
     pattern.hidden = true;
-    next.hidden = true;
     options.replaceChildren(...question.options.map(value => {
       const button = document.createElement('button');
       button.type = 'button';
@@ -42,12 +35,15 @@ export function setupSequence(screen) {
     }));
   }
 
-  options.addEventListener('click', event => {
-    const button = event.target.closest('button');
-    if (phase !== 'answering' || !button) return;
-    phase = 'feedback';
-    const correct = Number(button.dataset.value) === question.answer;
-    if (correct) score.award();
+  const run = createPuzzleRun(screen, root, {
+    gameId: 'sequence', name: '시퀀스', total: questionCount,
+    roundSeconds: 30,
+    render: showQuestion,
+    onTimeout: () => revealAnswer()
+  });
+
+  function revealAnswer(button) {
+    const correct = Boolean(button) && Number(button.dataset.value) === question.answer;
     for (const option of options.children) {
       option.disabled = true;
       if (Number(option.dataset.value) === question.answer) option.classList.add('hit');
@@ -69,36 +65,18 @@ export function setupSequence(screen) {
       return chip;
     }));
     pattern.hidden = false;
-    feedback.textContent = (correct ? '정답! ' : '고른 수는 ' + button.dataset.value + ', 정답은 ' + question.answer + '이에요. ') + question.explanation;
+    const outcome = correct ? '정답! ' : button
+      ? '고른 수는 ' + button.dataset.value + ', 정답은 ' + question.answer + '이에요. '
+      : '시간 초과! 정답은 ' + question.answer + '이에요. ';
+    feedback.textContent = outcome + question.explanation;
     feedback.hidden = false;
-    next.textContent = index === questionCount - 1 ? '결과 보기' : '다음 문제';
-    next.hidden = false;
-    next.focus({ preventScroll: true });
+    run.complete(correct);
+  }
+
+  options.addEventListener('click', event => {
+    const button = event.target.closest('button');
+    if (button && run.acceptingInput()) revealAnswer(button);
   });
 
-  next.addEventListener('click', () => {
-    if (phase !== 'feedback') return;
-    if (++index < questionCount) {
-      showQuestion();
-      title.focus({ preventScroll: true });
-      return;
-    }
-    phase = 'finished';
-    root.hidden = true;
-    title.textContent = '시퀀스 완료';
-    score.finish();
-    screen.querySelector('#solo-replay').focus({ preventScroll: true });
-  });
-
-  return {
-    start(difficulty = 'Normal') {
-      level = difficulty;
-      score.reset(level);
-      root.hidden = false;
-      index = 0;
-      showQuestion();
-    },
-    stop() { phase = 'idle'; root.hidden = true; },
-    active() { return phase !== 'idle' && phase !== 'finished'; }
-  };
+  return run;
 }
