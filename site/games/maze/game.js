@@ -52,7 +52,7 @@ export function setupMaze(screen) {
           tile.classList.add('maze-exit');
           const flag = document.createElement('span');
           flag.className = 'maze-flag';
-          flag.textContent = '⚑';
+          flag.setAttribute('aria-hidden', 'true');
           tile.append(flag);
         }
         return tile;

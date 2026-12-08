@@ -25,18 +25,23 @@ export function setupTerritory(screen) {
     return cell;
   });
 
-  let board, offer, difficulty, selection, rotation, moves, options, preview, aiCells, passes;
+  let board, offer, difficulty, selection, rotation, moves, options, preview, placedCells, passes;
   let phase = 'idle';
 
   function renderBoard() {
     const anchors = new Set(options.map(move => move.anchor));
     cells.forEach((cell, index) => {
       const owner = board[index];
+      const column = index % side;
       const allowed = anchors.has(index);
       cell.dataset.owner = owner;
+      cell.classList.toggle('edge-top', owner > 0 && board[index - side] !== owner);
+      cell.classList.toggle('edge-bottom', owner > 0 && board[index + side] !== owner);
+      cell.classList.toggle('edge-left', owner > 0 && (column === 0 || board[index - 1] !== owner));
+      cell.classList.toggle('edge-right', owner > 0 && (column === side - 1 || board[index + 1] !== owner));
       cell.classList.toggle('valid', allowed);
       cell.classList.toggle('preview', preview?.cells.includes(index) ?? false);
-      cell.classList.toggle('last-ai', aiCells.includes(index));
+      cell.classList.toggle('just-claimed', placedCells.includes(index));
       cell.disabled = phase !== 'player' || !allowed;
       cell.setAttribute('aria-label', `${Math.floor(index / side) + 1}행 ${index % side + 1}열${owner ? owner === 1 ? ', 내 땅' : ', AI 땅' : ''}`);
     });
@@ -47,7 +52,8 @@ export function setupTerritory(screen) {
 
   function renderControls() {
     const myTurn = phase === 'player';
-    query('.duel-score').textContent = `나 ${score(1)}칸   |   AI ${score(2)}칸`;
+    query('.territory-player-score').textContent = score(1) + '칸';
+    query('.territory-ai-score').textContent = score(2) + '칸';
     rotate.disabled = !myTurn || shapes[offer[selection]].length === 1;
     Array.from(market.children).forEach((button, slot) => {
       const selected = slot === selection;
@@ -92,14 +98,13 @@ export function setupTerritory(screen) {
   });
 
   function completeTurn(player, move, expired = false) {
+    placedCells = move?.cells ?? [];
     if (move) {
       board = place(board, move, player);
       offer[move.slot] = drawTile();
       passes = 0;
-      if (player === 2) aiCells = move.cells;
     } else {
       passes++;
-      if (player === 2) aiCells = [];
     }
     if (passes === 2 || !board.includes(0)) {
       phase = 'finished';
@@ -154,7 +159,7 @@ export function setupTerritory(screen) {
       board[0] = 1;
       board[board.length - 1] = 2;
       offer = Array.from({ length: 3 }, () => drawTile());
-      aiCells = [];
+      placedCells = [];
       passes = 0;
       root.hidden = false;
       replay.hidden = true;

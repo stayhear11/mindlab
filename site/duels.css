@@ -13,12 +13,6 @@
 #solo[data-game="territory"] .puzzle-meta { justify-content: space-between; }
 #solo[data-game="bid"] :is(#solo-progress, #solo-score),
 #solo[data-game="territory"] :is(#solo-progress, #solo-score) { display: none; }
-.duel-score {
-  font-size: .9rem;
-  font-weight: 800;
-  white-space: pre-wrap;
-  font-variant-numeric: tabular-nums;
-}
 #bid { position: relative; display: grid; gap: 12px; margin-top: 10px; }
 .bid-scoreboard { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .bid-score-side {
@@ -185,27 +179,51 @@
 .territory-board {
   display: grid;
   grid-template-columns: repeat(9, minmax(0, 1fr));
-  gap: 2px;
+  grid-template-rows: repeat(9, minmax(0, 1fr));
   width: min(100%, max(180px, 100dvh - 145px), 430px);
   aspect-ratio: 1;
   margin-inline: auto;
+  border: 2px solid #77988d;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 3px 0 #d0dfd9;
 }
 .territory-board button {
   padding: 0;
   min-width: 0;
   min-height: 0;
-  border: 0;
-  border-radius: 3px;
-  background: #edf0ed;
+  border: 1px solid transparent;
+  border-radius: 0;
+  background: #f1f5ef;
+  background-origin: border-box;
 }
-.territory-board [data-owner="1"] { background: #24876d; }
-.territory-board [data-owner="2"] { background: #906092; }
+.territory-board [data-owner="0"] { box-shadow: inset 0 0 0 .5px #cbd9d0; }
+.territory-board [data-owner="1"] { --territory-edge: #176754; background-color: #60bc9e; }
+.territory-board [data-owner="2"] {
+  --territory-edge: #714a85;
+  background-color: #c097d2;
+  background-image: repeating-linear-gradient(135deg, #764b8930 0 2px, transparent 2px 7px);
+}
+.territory-board .edge-top { border-top-color: var(--territory-edge); }
+.territory-board .edge-right { border-right-color: var(--territory-edge); }
+.territory-board .edge-bottom { border-bottom-color: var(--territory-edge); }
+.territory-board .edge-left { border-left-color: var(--territory-edge); }
 .territory-board .valid {
-  background: #d7f0e8;
-  box-shadow: inset 0 0 0 1px #4c9380;
+  background: radial-gradient(circle, #367c65 0 2px, transparent 2.5px), #e4f2eb;
 }
-.territory-board .preview { background: #69c9ac; box-shadow: inset 0 0 0 1px #25705d; }
-.territory-board .last-ai { box-shadow: inset 0 0 0 2px #593461, inset 0 0 0 4px #e7c4ec; }
+.territory-board .preview { background: #b4e2d2; border: 1px dashed #25705d; }
+.territory-board button:focus-visible { outline-offset: -3px; }
+.territory-board .just-claimed { animation: territory-claim .48s ease-out; }
+@keyframes territory-claim {
+  0% { filter: brightness(1.42) saturate(.6); }
+  100% { filter: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .territory-board .just-claimed { animation: none; }
+}
+.territory-scores { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.territory-scores p { display: flex; justify-content: space-between; gap: 4px; padding: 6px 8px; border-radius: 7px; background: #d5f1e6; color: #165d4c; font-size: .83rem; font-weight: 800; white-space: nowrap; }
+.territory-scores p + p { background: repeating-linear-gradient(135deg, #e8dbf0 0 3px, #f0e6f4 3px 9px); color: #624571; }
 .territory-panel { display: grid; gap: 8px; }
 .territory-offer, .territory-actions { display: grid; gap: 6px; }
 .territory-offer { grid-template-columns: repeat(3, minmax(0, 1fr)); }

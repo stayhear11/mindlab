@@ -253,7 +253,10 @@
         <div id="territory" hidden>
           <div class="territory-board" role="group" aria-label="9행 9열 게임판"></div>
           <div class="territory-panel">
-            <p class="duel-score"></p>
+            <div class="territory-scores" aria-label="차지한 칸">
+              <p>나 <strong class="territory-player-score"></strong></p>
+              <p>AI <strong class="territory-ai-score"></strong></p>
+            </div>
             <div class="territory-offer" role="group" aria-label="공용 타일"></div>
             <p class="duel-feedback" role="status"></p>
             <div class="territory-actions">

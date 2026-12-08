@@ -2,6 +2,18 @@ import { shortPuzzleRounds } from '../../shared/difficulty.js';
 import { createPuzzleRun } from '../../shared/puzzle-run.js';
 import { makeQuestion } from './rules.js';
 
+const portraitColors = { 하루: 28, 소라: 205, 유나: 323, 준호: 161, 다온: 264, 민재: 53, 보라: 285, 시온: 188 };
+
+function drawPerson(button, name) {
+  const portrait = document.createElement('span');
+  portrait.className = 'deduction-portrait';
+  portrait.setAttribute('aria-hidden', 'true');
+  portrait.style.setProperty('--portrait-hue', portraitColors[name]);
+  const label = document.createElement('span');
+  label.textContent = name;
+  button.append(portrait, label);
+}
+
 export function setupDeduction(screen) {
   const root = screen.querySelector('#deduction');
   const clueList = root.querySelector('.deduction-clues');
@@ -13,13 +25,19 @@ export function setupDeduction(screen) {
 
   function renderOrder() {
     for (const [index, button] of [...slots.children].entries()) {
-      button.textContent = order[index] ?? index + 1;
-      button.disabled = !run.answering() || !order[index];
-      button.classList.toggle('filled', Boolean(order[index]));
-      button.setAttribute('aria-label', (index + 1) + '번째 ' + (order[index] ?? '빈칸'));
+      const name = order[index] ?? '';
+      if (button.dataset.person !== name) {
+        button.dataset.person = name;
+        button.replaceChildren();
+        if (name) drawPerson(button, name);
+        else button.textContent = index + 1;
+      }
+      button.disabled = !run.answering() || !name;
+      button.classList.toggle('filled', Boolean(name));
+      button.setAttribute('aria-label', (index + 1) + '번째 ' + (name || '빈칸'));
     }
     for (const button of choices.children) {
-      button.disabled = !run.answering() || order.includes(button.textContent);
+      button.disabled = !run.answering() || order.includes(button.dataset.person);
     }
     submit.disabled = order.length !== question.options.length;
   }
@@ -49,7 +67,8 @@ export function setupDeduction(screen) {
         const button = document.createElement('button');
         button.type = 'button';
         button.className = 'quiet';
-        button.textContent = name;
+        button.dataset.person = name;
+        drawPerson(button, name);
         return button;
       }));
       feedback.hidden = true;
@@ -61,7 +80,7 @@ export function setupDeduction(screen) {
   choices.addEventListener('click', event => {
     const button = event.target.closest('button');
     if (!button || button.disabled || !run.acceptingInput()) return;
-    order.push(button.textContent);
+    order.push(button.dataset.person);
     renderOrder();
     const focus = [...choices.children].find(choice => !choice.disabled) ?? submit;
     if (document.activeElement !== focus) focus.focus({ preventScroll: true });
@@ -71,7 +90,7 @@ export function setupDeduction(screen) {
     if (!button || button.disabled || !run.acceptingInput()) return;
     const [person] = order.splice(Number(button.dataset.index), 1);
     renderOrder();
-    [...choices.children].find(choice => choice.textContent === person).focus({ preventScroll: true });
+    [...choices.children].find(choice => choice.dataset.person === person).focus({ preventScroll: true });
   });
   function grade(expired) {
     const correct = !expired && question.answer.every((name, index) => name === order[index]);
