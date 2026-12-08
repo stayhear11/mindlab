@@ -182,8 +182,7 @@ body:not(.in-game) { background: #14121d; color: #f8f4ff; }
   box-shadow: inset 0 1px 0 #f2deff26, 0 1px 0 #080610;
 }
 .game-icon-stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
-.game-icon { display: grid; place-items: center; width: 100%; height: 68px; border-radius: 8px; font-size: 1.85rem; font-weight: 850; }
-.game-icon img { width: 43px; height: 43px; object-fit: contain; }
+.game-icon { display: grid; place-items: center; border-radius: 8px; }
 .game-badges { display: flex; gap: 3px; padding-inline: 5px; }
 .game-orientation {
   padding: 2px 6px;
@@ -595,8 +594,6 @@ dialog::backdrop { background: #1c1639a0; }
   .hero p { font-size: .78rem; }
   .hero-art { width: min(100%, 112px); }
   .game-grid { gap: 9px; }
-  .game-icon { height: 58px; }
-  .game-icon { width: 41px; height: 41px; }
   .board .tile { border-radius: 5px; }
 }
 @media (prefers-reduced-motion: reduce) {

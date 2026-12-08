@@ -1,6 +1,7 @@
 import { difficulties, countdownTime, shortPuzzleRounds } from './shared/difficulty.js';
 import { requireGameOrientation } from './shared/game-orientation.js';
 import { setupPwa } from './shared/pwa.js';
+import { catalogArt } from './shared/catalog-art.js';
 import { setupEqual } from './games/equal/game.js';
 import { setupRecall } from './games/recall/game.js';
 import { setupSequence } from './games/sequence/game.js';
@@ -228,15 +229,13 @@ function openGame(entry, opener, { fromHistory = false } = {}) {
 
 const gameButtons = new Map();
 for (const entry of games) {
-  const {name, english, icon, description, color, orientation, versus} = entry;
+  const {name, english, description, color, orientation, versus} = entry;
   const button = document.createElement('button');
   button.type = 'button';
   button.className = 'game-card';
   button.innerHTML = `
     <span class="game-icon-stack">
-      <span class="game-icon ${color}" aria-hidden="true">${english === 'Bid'
-        ? '<img src="./assets/bid-chip.webp" alt="">'
-        : icon}</span>
+      <span class="game-icon catalog-art ${color}" aria-hidden="true">${catalogArt(english)}</span>
       <span class="game-badges">
         <span class="game-orientation ${orientation}">${orientation === 'landscape' ? '가로' : '세로'}</span>
         ${versus ? '<span class="game-orientation game-versus" aria-label="AI와 대결">VS</span>' : ''}
