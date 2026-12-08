@@ -113,11 +113,12 @@ const games = [
     ]
   },
   {
-    name: '미러', english: 'Mirror', icon: '◐', description: '도형을 뒤집어 만든 거울상 찾기', color: 'mint',
+    name: '미러', english: 'Mirror', icon: '◐', description: '뒤집거나 돌린 도형 찾기', color: 'mint',
     screen: soloScreen, game: setupMirror(solo), orientation: 'landscape',
     help: [
-      '왼쪽 원래 도형을 보고, 오른쪽 보기에서 거울상을 고르세요.',
+      '왼쪽 원래 도형을 가운데 지시대로 뒤집거나 돌린 뒤, 오른쪽에서 결과를 고르세요.',
       '좌우 반전은 같은 행에서 왼쪽과 오른쪽을 바꿔요. 상하 반전은 같은 열에서 위와 아래를 바꿔요.',
+      'Normal부터 시계·반시계 방향 90° 회전이 나옵니다. Hard에는 180° 회전과 90° 회전 후 좌우 반전도 나옵니다.',
       '보기를 고르면 바로 채점합니다. 난이도에 관계없이 문제당 15초이며 총 10문제입니다.'
     ]
   },

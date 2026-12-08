@@ -199,7 +199,7 @@
   margin: 0;
   text-align: center;
 }
-.mirror-original figcaption, .mirror-axis { font-size: .78rem; font-weight: 750; color: var(--puzzle-ink); }
+.mirror-original figcaption, .mirror-move { font-size: .78rem; font-weight: 750; color: var(--puzzle-ink); }
 .mirror-original figcaption { margin-bottom: 6px; }
 .mirror-grid {
   display: grid;
@@ -210,9 +210,8 @@
 }
 .mirror-grid > span { background: #dcebe5; border-radius: 2px; }
 .mirror-grid > .filled { background: #247061; }
-.mirror-axis { display: grid; gap: 3px; justify-items: center; white-space: nowrap; }
-.mirror-axis::before { content: '↔'; font-size: 1.4rem; line-height: 1; }
-.mirror-axis[data-axis="horizontal"]::before { content: '↕'; }
+.mirror-move { display: grid; gap: 3px; justify-items: center; white-space: nowrap; }
+.mirror-move-icon { font-size: 1.4rem; line-height: 1; }
 .mirror-choices {
   justify-self: start;
   display: grid;
@@ -399,7 +398,6 @@
 .maze-panel { display: grid; justify-items: start; gap: 9px; }
 .maze-status { color: var(--puzzle-ink); font-weight: 750; font-size: .81rem; }
 .maze-reset { min-height: 36px; padding: 6px 10px; }
-.mirror-axis[data-axis="both"]::before { content: '↔↕'; }
 .puzzle-meta { flex-wrap: wrap; }
 
 #solo-clock { min-width: 3ch; text-align: end; }
