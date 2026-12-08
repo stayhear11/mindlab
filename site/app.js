@@ -179,11 +179,14 @@ function openGame(entry, opener, { fromHistory = false } = {}) {
 
 const gameButtons = new Map();
 for (const entry of games) {
-  const {name, english, icon, description, color} = entry;
+  const {name, english, icon, description, color, orientation} = entry;
   const button = document.createElement('button');
   button.className = 'game-card';
   button.innerHTML = `
-    <span class="game-icon ${color}" aria-hidden="true">${icon}</span>
+    <span class="game-icon-stack">
+      <span class="game-icon ${color}" aria-hidden="true">${icon}</span>
+      <span class="game-orientation ${orientation}">${orientation === 'landscape' ? '가로' : '세로'}</span>
+    </span>
     <span class="card-text"><strong>${name}</strong><small>${english}</small><span>${description}</span></span>
     <span class="chevron" aria-hidden="true"></span>`;
   button.addEventListener('click', () => openGame(entry, button));
