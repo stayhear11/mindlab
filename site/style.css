@@ -443,7 +443,21 @@ dialog::backdrop { background: #1c1639a0; }
   .ai-submission .tile { min-height: 30px; }
 }
 
-#menu-entry { display: grid; place-items: center; min-height: min(56svh, 350px); }
-#open-menu { min-height: 46px; padding-inline: 22px; }
+#exit-feedback {
+  position: fixed;
+  z-index: 5;
+  inset-inline: 16px;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  width: fit-content;
+  max-width: calc(100% - 32px);
+  margin: 0 auto;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: #211a3c;
+  color: white;
+  font-size: .85rem;
+  text-align: center;
+  pointer-events: none;
+}
 #dialog-copy:empty { display: none; }
 #dialog-title + #dialog-copy:empty + .dialog-actions { margin-top: 16px; }

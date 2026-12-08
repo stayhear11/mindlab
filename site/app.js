@@ -228,7 +228,7 @@ const backKey = 'mindlabBack';
 const initialRoute = history.state?.[backKey];
 const linkedGame = location.hash.match(/^#game=([a-z]+)$/)?.[1];
 const hasPreviousPage = initialRoute?.hasPreviousPage ?? history.length > 1;
-const menuEntry = select('menu-entry');
+const exitFeedback = select('exit-feedback');
 let exiting = false;
 
 function armBack(fromInteraction = false) {
@@ -245,22 +245,20 @@ function armBack(fromInteraction = false) {
   history.pushState({ ...history.state, [backKey]: { hasPreviousPage, entered: fromInteraction } }, '', url);
 }
 
-// Samsung Internet can skip a history entry added before the first user gesture.
-const needsMenuEntry = isInstalled() && /SamsungBrowser\//i.test(navigator.userAgent) &&
-  !initialRoute?.entered && !initialRoute?.game && !linkedGame;
-if (needsMenuEntry) {
-  home.hidden = true;
-  menuEntry.hidden = false;
-} else {
-  armBack();
-}
+// In a Samsung Internet installation, arm history during normal menu interaction.
+const samsungInstalled = isInstalled() && /SamsungBrowser\//i.test(navigator.userAgent);
+if (!samsungInstalled || linkedGame) armBack();
 
-select('open-menu').addEventListener('click', () => {
+home.addEventListener('click', event => {
+  if (!event.isTrusted || dialog.open) return;
+  exiting = false;
+  exitFeedback.hidden = true;
   armBack(true);
-  menuEntry.hidden = true;
-  home.hidden = false;
-  select('catalog-title').focus({ preventScroll: true });
-  applyPwaUpdate();
+  armCloseWatcher();
+}, { capture: true });
+
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) exitFeedback.hidden = true;
 });
 
 async function confirmExit() {
@@ -273,6 +271,10 @@ async function confirmExit() {
   } else {
     if (hasGuard) history.back();
     window.close();
+    if (!document.hidden) {
+      exitFeedback.textContent = '뒤로가기를 한 번 더 하면 앱이 닫혀요.';
+      exitFeedback.hidden = false;
+    }
   }
 }
 
@@ -390,7 +392,7 @@ standalone.addEventListener('change', () => {
 
 const intro = select('intro');
 const applyPwaUpdate = setupPwa(popup, () =>
-  (intro.hidden || !intro.isConnected) && (!home.hidden || !menuEntry.hidden) &&
+  (intro.hidden || !intro.isConnected) && !home.hidden &&
   !exiting && !dialog.open && !history.state?.[backKey]?.game);
 
 function showLaunchIntro() {
