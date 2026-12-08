@@ -202,7 +202,9 @@ function openGame(entry, opener, { fromHistory = false } = {}) {
     select('solo-result-title').textContent = entry.name + ' 완료';
     select('solo-result-metric').textContent = entry.english === 'Focus' ? '완주 시간' : '맞힌 문제';
     select('solo-icon').textContent = entry.icon;
-    screen.orientationTitle.textContent = orientation === 'portrait' ? '세로로 돌려 주세요' : '가로로 돌려 주세요';
+    screen.orientationTitle.textContent = orientation === 'portrait'
+      ? '휴대폰을 세로로 세워 주세요'
+      : '휴대폰을 가로로 돌려 주세요';
   }
   home.hidden = true;
   screen.root.hidden = false;
