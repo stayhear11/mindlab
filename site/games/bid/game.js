@@ -14,10 +14,16 @@ export function setupBid(screen) {
   const next = query('.bid-next');
   const replay = query('.duel-replay');
   const record = query('.bid-record');
+  const balance = query('.bid-balance');
+  const chipGrid = query('.bid-chip-grid');
+  const chipSlots = Array.from({ length: initialChips }, () => document.createElement('span'));
+  chipGrid.append(...chipSlots);
   let level, order, history, chips, scores, committed, phase = 'idle';
 
   function updateScores() {
-    query('.duel-score').textContent = `나 ${scores[0]}점 · 칩 ${chips[0]}개   |   AI ${scores[1]}점 · 칩 ${chips[1]}개`;
+    query('.duel-score').textContent = `나 ${scores[0]}점   |   AI ${scores[1]}점 · 칩 ${chips[1]}개`;
+    balance.textContent = chips[0] + '개';
+    chipSlots.forEach((slot, index) => slot.classList.toggle('has-chip', index < chips[0]));
   }
 
   function updateAmount() {
@@ -42,7 +48,10 @@ export function setupBid(screen) {
     phase = 'bidding';
     title.textContent = `입찰 ${index + 1} / ${order.length}`;
     query('.bid-current').textContent = value + '점';
-    query('.bid-upcoming').textContent = upcoming ? upcoming + '점' : '마지막 판';
+    const lastRound = upcoming === undefined;
+    query('.bid-current-label').textContent = lastRound ? '마지막 카드' : '이번 카드';
+    query('.bid-next-card').hidden = lastRound;
+    query('.bid-upcoming').textContent = lastRound ? '' : upcoming + '점';
     amount.max = chips[0];
     amount.value = 0;
     amount.disabled = chips[0] === 0;

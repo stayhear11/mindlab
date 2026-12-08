@@ -184,9 +184,13 @@
         </div>
         <div id="bid" hidden>
           <p class="duel-score"></p>
+          <div class="bid-wallet">
+            <p>내 남은 칩 <strong class="bid-balance"></strong></p>
+            <div class="bid-chip-grid" aria-hidden="true"></div>
+          </div>
           <div class="bid-cards">
-            <div><span>이번 카드</span><strong class="bid-current"></strong></div>
-            <div><span>다음 카드</span><strong class="bid-upcoming"></strong></div>
+            <div><span class="bid-current-label">이번 카드</span><strong class="bid-current"></strong></div>
+            <div class="bid-next-card"><span>다음 카드</span><strong class="bid-upcoming"></strong></div>
           </div>
           <div class="bid-controls">
             <label for="bid-amount">입찰할 칩 <output class="bid-selection" for="bid-amount"></output></label>
