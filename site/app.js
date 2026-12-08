@@ -252,8 +252,7 @@ for (const entry of games) {
 
 const featuredGame = select('featured-game');
 const hero = home.querySelector('.hero');
-const featuredIcon = hero.querySelector('.hero-game-icon');
-const bidArt = hero.querySelectorAll('.hero-bid-card, .hero-art img');
+const featuredArt = hero.querySelector('.catalog-art');
 const featuredKey = 'mindlab:featured-game';
 let featuredEntry;
 
@@ -264,16 +263,13 @@ function pickFeaturedGame() {
   }
   const candidates = games.filter(entry => entry.game && entry.english !== previous);
   featuredEntry = candidates[Math.floor(Math.random() * candidates.length)];
-  const { english, name, intro, icon, color, versus } = featuredEntry;
+  const { english, name, intro, color, versus } = featuredEntry;
   try { localStorage.setItem(featuredKey, english); } catch { /* The card works without storage. */ }
   hero.querySelector('.hero-label').textContent = versus ? 'AI 대결' : '혼자 풀기';
-  hero.querySelector('h1').textContent = name;
+  select('featured-title').textContent = name;
   hero.querySelector('.hero-description').textContent = intro[0];
-  featuredGame.textContent = name + ' 시작';
-  featuredIcon.textContent = icon;
-  featuredIcon.className = 'hero-game-icon ' + color;
-  featuredIcon.hidden = english === 'Bid';
-  bidArt.forEach(element => { element.hidden = english !== 'Bid'; });
+  featuredArt.innerHTML = catalogArt(english);
+  featuredArt.className = 'game-icon catalog-art ' + color;
   hero.hidden = false;
 }
 
