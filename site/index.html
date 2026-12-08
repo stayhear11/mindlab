@@ -145,7 +145,6 @@
             <span id="solo-progress" aria-label="문제 번호"></span>
             <span id="solo-score" aria-label="현재 점수"></span>
             <output id="solo-clock" aria-label="남은 시간" aria-live="off" hidden></output>
-            <output id="focus-clock" aria-label="경과 시간" aria-live="off" hidden></output>
           </div>
           <h2 id="solo-phase" tabindex="-1" aria-live="polite"></h2>
         </header>
@@ -198,18 +197,6 @@
           <div class="sequence-review">
             <p class="puzzle-feedback" role="status" hidden></p>
             <button class="primary puzzle-next" type="button" hidden>다음 문제</button>
-          </div>
-        </div>
-        <div id="focus" hidden>
-          <div class="focus-briefing">
-            <p class="focus-target"><span class="focus-target-symbol" role="img"></span> 표적</p>
-            <progress class="focus-progress" aria-label="선택한 기호 개수"></progress>
-          </div>
-          <div class="focus-board" role="group" aria-label="기호 격자"></div>
-          <div class="focus-status"><p class="focus-toast" role="status" aria-atomic="true"></p></div>
-          <div class="puzzle-actions focus-actions">
-            <p class="focus-selection" aria-live="polite"></p>
-            <button class="primary focus-submit" type="button">제출</button>
           </div>
         </div>
         <div id="maze" hidden>

@@ -12,9 +12,6 @@ const scenes = {
   Mirror: '<span class="art-mirror"><span>' +
     cells('x..xx..x.', { x: 'art-shape' }) +
     '</span><b></b><span>' + cells('..xxx..x.', { x: 'art-shape' }) + '</span></span>',
-  Focus: '<span class="art-focus">' +
-    cells('rtdttdrtr', { r: 'art-ring', t: 'art-triangle', d: 'art-diamond' }).replace(
-      '<i class="art-diamond"></i>', '<i class="art-diamond art-target"></i>') + '</span>',
   Maze: '<span class="art-maze"><i></i><b></b></span>',
   Bid: '<span class="art-bid"><i>◆</i><img src="./assets/bid-chip.webp" alt=""></span>',
   Territory: '<span class="art-territory">' +

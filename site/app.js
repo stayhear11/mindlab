@@ -7,7 +7,6 @@ import { setupRecall } from './games/recall/game.js';
 import { setupSequence } from './games/sequence/game.js';
 import { setupDeduction } from './games/deduction/game.js';
 import { setupMirror } from './games/mirror/game.js';
-import { setupFocus } from './games/focus/game.js';
 import { setupBid } from './games/bid/game.js';
 import { setupTerritory } from './games/territory/game.js';
 import { setupMaze } from './games/maze/game.js';
@@ -134,17 +133,6 @@ const games = [
     ]
   },
   {
-    name: '포커스', english: 'Focus', icon: '⊙', description: '비슷한 기호 사이에서 표적 찾기', color: 'peach',
-    featuredDescription: '같은 기호를 모두 찾아 완주 기록을 줄이세요.',
-    intro: ['같은 기호를 찾아 기록을 줄여요', '표적과 모양, 방향, 채움, 내부 표시가 모두 같은 기호를 골라 제출하세요.', '틀리면 같은 판에서 다시 고르고, 맞히면 다음 라운드로 넘어가요. 마지막 라운드까지 걸린 시간이 기록됩니다.'],
-    screen: soloScreen, game: setupFocus(solo), orientation: 'portrait',
-    help: [
-      '표적과 모양, 방향, 채움, 내부 표시가 같은 기호를 모두 고르고 제출하세요.',
-      '틀리면 같은 판에서 다시 고르고, 맞히면 바로 다음 라운드로 넘어갑니다. 선택한 칸을 다시 눌러 취소할 수 있어요.',
-      '라운드별 제한 시간은 없어요. 마지막 라운드까지 걸린 시간을 난이도별로 기록합니다. ' + shortRoundHelp
-    ]
-  },
-  {
     name: '메이즈', english: 'Maze', icon: '⊞', description: '출구까지 최단 경로 찾기', color: 'blue',
     featuredDescription: '말을 움직여 가장 짧은 길로 깃발에 닿으세요.',
     intro: ['깃발까지 가장 짧게 가요', '왼쪽 위에서 출발해 옆 칸을 누르거나 말을 끌어 통로를 따라 깃발까지 가세요.', '최단 경로로 도착하면 1점이에요. 미로 6개를 각각 60초 안에 풀어 보세요. 출발점으로 돌아가도 남은 시간은 그대로예요.'],
@@ -210,7 +198,6 @@ function openGame(entry, opener, { fromHistory = false } = {}) {
     solo.dataset.orientation = orientation;
     select('solo-title').textContent = entry.name;
     select('solo-result-title').textContent = entry.name + ' 완료';
-    select('solo-result-metric').textContent = entry.english === 'Focus' ? '완주 시간' : '맞힌 문제';
     select('solo-icon').textContent = entry.icon;
     screen.orientationTitle.textContent = orientation === 'portrait'
       ? '휴대폰을 세로로 세워 주세요'
@@ -324,7 +311,20 @@ async function goBackFromGame({ focusCatalog = false } = {}) {
 
 // Keep the exit confirmation entry separate from player-initiated game navigation.
 const backKey = 'mindlabBack';
-const initialRoute = history.state?.[backKey];
+
+function readRoute() {
+  const route = history.state?.[backKey];
+  if (!route?.game || gameButtons.has(route.game)) return route;
+
+  const homeRoute = { ...route };
+  delete homeRoute.game;
+  const url = new URL(location.href);
+  url.hash = '';
+  history.replaceState({ ...history.state, [backKey]: homeRoute }, '', url);
+  return homeRoute;
+}
+
+const initialRoute = readRoute();
 const linkedGame = location.hash.match(/^#game=([a-z]+)$/)?.[1];
 const hasPreviousPage = initialRoute?.hasPreviousPage ?? history.length > 1;
 const exitFeedback = select('exit-feedback');
@@ -379,7 +379,7 @@ async function confirmExit() {
 
 window.addEventListener('popstate', () => {
   if (exiting) return;
-  const route = history.state?.[backKey];
+  const route = readRoute();
   if (route?.game) {
     restoreGame(route.game);
   } else if (session) {

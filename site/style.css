@@ -163,7 +163,6 @@ body:not(.in-game) { background: #14121d; color: #f8f4ff; }
 .blue { background: #e0e8ff; color: #344e96; }
 .pink { background: #f8dfec; color: #93386b; }
 .mint { background: #dcf4e7; color: #246747; }
-.peach { background: #fae7d8; color: #8e4d20; }
 .card-text { padding-inline: 5px; word-break: keep-all; overflow-wrap: anywhere; }
 .card-heading { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 5px; }
 .card-title { display: flex; align-items: baseline; gap: 5px; }
