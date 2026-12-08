@@ -114,7 +114,13 @@
       </div>
       <div id="solo-layout" class="solo-layout" hidden>
         <header class="puzzle-header">
-          <div class="puzzle-meta"><strong id="solo-difficulty"></strong><span id="solo-progress" aria-label="문제 번호"></span><span id="solo-score" aria-label="현재 점수"></span><output id="solo-clock" aria-label="남은 시간" aria-live="off" hidden></output></div>
+          <div class="puzzle-meta">
+            <strong id="solo-difficulty"></strong>
+            <span id="solo-progress" aria-label="문제 번호"></span>
+            <span id="solo-score" aria-label="현재 점수"></span>
+            <output id="solo-clock" aria-label="남은 시간" aria-live="off" hidden></output>
+            <output id="focus-clock" aria-label="경과 시간" aria-live="off" hidden></output>
+          </div>
           <h2 id="solo-phase" tabindex="-1" aria-live="polite"></h2>
         </header>
         <div id="recall" hidden>
@@ -162,16 +168,15 @@
         </div>
         <div id="focus" hidden>
           <div class="focus-briefing">
-            <p class="focus-target">표적 <strong></strong></p>
+            <p class="focus-target">표적 <span class="focus-target-symbol" role="img"></span></p>
           </div>
-          <p class="focus-selection" aria-live="polite"></p>
           <div class="focus-board" role="group" aria-label="기호 격자"></div>
-          <p class="puzzle-feedback" role="status" hidden></p>
-          <div class="puzzle-actions">
+          <div class="puzzle-actions focus-actions">
+            <p class="focus-selection" aria-live="polite"></p>
             <button class="primary focus-submit" type="button">제출</button>
-            <button class="primary puzzle-next" type="button" hidden>다음 문제</button>
           </div>
         </div>
+        <p class="focus-toast" role="status" aria-atomic="true"></p>
         <div id="maze" hidden>
           <div class="maze-stage">
             <div class="maze-board" role="group" tabindex="-1"></div>

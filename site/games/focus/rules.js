@@ -1,43 +1,52 @@
 import { shuffle } from '../../shared/puzzle-run.js';
 
-export const roundSeconds = 18;
+const shapes = ['circle', 'square', 'diamond', 'triangle'];
+const directions = ['up', 'right', 'down', 'left'];
+const fills = [false, true];
+const symbolPool = shapes.flatMap(shape =>
+  (shape === 'triangle' ? directions : ['up']).flatMap(direction =>
+    fills.map(filled => ({ shape, direction, filled }))));
 
-const symbols = [
-  ['▲', '채운 위쪽 삼각형'], ['△', '빈 위쪽 삼각형'],
-  ['▼', '채운 아래쪽 삼각형'], ['▽', '빈 아래쪽 삼각형'],
-  ['◆', '채운 마름모'], ['◇', '빈 마름모'],
-  ['■', '채운 사각형'], ['□', '빈 사각형'],
-  ['●', '채운 원'], ['○', '빈 원']
-];
+const boards = {
+  Easy: [[4, 3], [4, 3], [4, 4], [4, 4], [4, 5]],
+  Normal: [[5, 4], [5, 4], [5, 5], [5, 5], [6, 6], [6, 6], [6, 7], [6, 7]],
+  Hard: [[6, 6], [6, 6], [6, 7], [6, 7], [7, 7], [7, 8], [7, 8], [7, 8], [7, 9], [7, 9]]
+};
 
-const rounds = [
-  [4, 4], [4, 5], [5, 5], [5, 6],
-  [6, 6], [6, 7], [6, 7], [6, 8]
-];
-const hardRounds = [
-  [6, 7], [6, 8], [7, 8], [7, 9],
-  [7, 9], [8, 10], [8, 10], [8, 11],
-  [8, 11], [8, 12]
-];
+const randomItem = items => items[Math.floor(Math.random() * items.length)];
 
-export function makeQuestion(index, level = 'Normal') {
-  const [baseSize, baseCount] = (level === 'Hard' ? hardRounds : rounds)[index];
-  const size = level === 'Easy' ? Math.min(5, baseSize) : baseSize;
-  const count = baseCount - (level === 'Easy' ? 1 : 0);
-  const target = symbols[Math.floor(Math.random() * symbols.length)];
-  const paired = symbols[symbols.indexOf(target) ^ 1];
-  const distractors = symbols.filter(item => item !== target);
-  const lookalikes = distractors.filter(([symbol, label]) => {
-    if (symbol === paired[0]) return true;
-    if (symbols.indexOf(target) < 4) return label.endsWith('삼각형');
-    return label.startsWith(target[1].split(' ')[0]);
-  });
-  const cells = shuffle(Array.from({ length: size * size }, (_, i) => {
-    if (i < count) return target;
-    if (level !== 'Hard' && i < count + size) return paired;
-    const pool = level === 'Hard' && i < count + Math.floor((size * size - count) * 0.65)
-      ? lookalikes : distractors;
-    return pool[Math.floor(Math.random() * pool.length)];
-  }));
+function makeCells(size, count, target, distractor) {
+  return shuffle(Array.from({ length: size * size }, (_, index) =>
+    index < count ? target : distractor(index - count)));
+}
+
+export function makeQuestion(index, level) {
+  const [size, count] = boards[level][index];
+  if (level === 'Hard') {
+    const shape = randomItem(shapes.slice(0, 3));
+    const mark = index % 2 === 0 ? 'dot' : 'line';
+    const angle = Math.floor(Math.random() * 4);
+    const filled = randomItem(fills);
+    const target = { shape, filled, mark, angle };
+    const lookalikes = [
+      { ...target, filled: !filled },
+      ...[0, 1, 2, 3].filter(other => other !== angle).map(other => ({ ...target, angle: other }))
+    ];
+    const cells = makeCells(size, count, target, index => lookalikes[index % lookalikes.length]);
+    return { size, count, target, cells };
+  }
+
+  if (level === 'Easy') {
+    const family = symbolPool.filter(item => item.direction === 'up' && item.filled);
+    const target = randomItem(family);
+    const distractors = family.filter(item => item !== target);
+    return { size, count, target, cells: makeCells(size, count, target, () => randomItem(distractors)) };
+  }
+
+  const target = randomItem(symbolPool);
+  const distractors = symbolPool.filter(item => item !== target);
+  const lookalikes = distractors.filter(item => item.shape === target.shape);
+  const closeCount = Math.floor((size * size - count) / 2);
+  const cells = makeCells(size, count, target, index => randomItem(index < closeCount ? lookalikes : distractors));
   return { size, count, target, cells };
 }

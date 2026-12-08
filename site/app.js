@@ -7,7 +7,6 @@ import { setupSequence } from './games/sequence/game.js';
 import { setupDeduction } from './games/deduction/game.js';
 import { setupMirror } from './games/mirror/game.js';
 import { setupFocus } from './games/focus/game.js';
-import { roundSeconds as focusRoundSeconds } from './games/focus/rules.js';
 import { setupBid } from './games/bid/game.js';
 import { setupTerritory } from './games/territory/game.js';
 import { setupMaze } from './games/maze/game.js';
@@ -126,9 +125,9 @@ const games = [
     name: '포커스', english: 'Focus', icon: '⊙', description: '비슷한 기호 사이에서 표적 찾기', color: 'peach',
     screen: soloScreen, game: setupFocus(solo), orientation: 'portrait',
     help: [
-      '위에 표시된 표적과 모양, 방향, 채움이 모두 같은 기호를 고르세요.',
-      '지정된 개수만큼 고른 뒤 제출을 누르세요. 선택한 칸을 다시 누르면 취소할 수 있어요.',
-      '모든 라운드의 제한 시간은 ' + focusRoundSeconds + '초입니다. ' + shortRoundHelp
+      '표적과 모양, 방향, 채움, 내부 표시가 같은 기호를 모두 고르고 제출하세요.',
+      '틀리면 같은 판에서 다시 고르고, 맞히면 바로 다음 라운드로 넘어갑니다. 선택한 칸을 다시 눌러 취소할 수 있어요.',
+      '라운드별 제한 시간은 없어요. 마지막 라운드까지 걸린 시간을 난이도별로 기록합니다. ' + shortRoundHelp
     ]
   },
   {

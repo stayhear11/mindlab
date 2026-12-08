@@ -255,52 +255,60 @@
   --puzzle-edge: #edc2ae;
 }
 #solo[data-game="focus"] .solo-layout { max-width: 480px; }
-.focus-briefing {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-  margin-block: 8px 3px;
-}
+#solo[data-game="focus"] #solo-score { display: none; }
+#focus-clock { white-space: nowrap; }
+.focus-briefing { margin-block: 8px 10px; }
 .focus-target { display: flex; align-items: center; gap: 8px; font-size: .9rem; font-weight: 750; }
-.focus-target strong {
+.focus-target-symbol {
   display: grid;
   place-items: center;
-  width: 42px;
-  height: 38px;
+  width: 53px;
+  height: 45px;
   border: 1px solid var(--puzzle-edge);
   border-radius: 9px;
   background: var(--puzzle-soft);
-  color: var(--puzzle-ink);
-  font: 800 1.55rem/1 system-ui, sans-serif;
 }
-.focus-selection { margin-bottom: 8px; color: var(--muted); font-size: .84rem; }
+.focus-selection { color: var(--muted); font-size: .84rem; }
+.focus-actions { grid-template-columns: auto minmax(100px, 1fr); gap: 12px; align-items: center; }
 .focus-board {
   display: grid;
   grid-template-columns: repeat(var(--side), minmax(0, 1fr));
-  width: min(100%, 370px);
-  gap: clamp(3px, 1.5vw, 7px);
+  width: min(100%, 400px);
+  gap: clamp(3px, 1vw, 6px);
   margin-inline: auto;
 }
 .focus-board button {
+  display: grid;
+  place-items: center;
   padding: 0;
   aspect-ratio: 1;
   min-width: 0;
   border: 1px solid #ecd8cd;
   border-radius: 8px;
   background: #fff8f3;
-  color: #602a20;
-  font: 750 clamp(1.05rem, 5vw, 1.55rem)/1 system-ui, sans-serif;
 }
-.focus-board button[aria-pressed="true"]:not(:disabled) {
+.focus-target canvas, .focus-board canvas { width: min(90%, 42px); height: auto; pointer-events: none; }
+.focus-board button[aria-pressed="true"] {
   background: #ffe0ce;
   border-color: var(--puzzle-ink);
   box-shadow: inset 0 0 0 1px var(--puzzle-ink);
 }
-#focus .focus-answer { border: 3px solid #287b52; color: #125139; background: #d3f0df; }
-#focus .focus-missed { border-style: dashed; }
-#focus .focus-wrong { border: 3px solid #ae2843; color: #852e3e; background: #f9dce1; }
-#focus .puzzle-feedback { margin-top: 8px; }
+.focus-toast {
+  position: fixed;
+  z-index: 5;
+  inset: max(12px, env(safe-area-inset-top)) 12px auto;
+  width: fit-content;
+  margin-inline: auto;
+  padding: 9px 15px;
+  border-radius: 10px;
+  background: #176052;
+  color: white;
+  font-size: .88rem;
+  font-weight: 750;
+  pointer-events: none;
+}
+.focus-toast[data-outcome="error"] { background: #943a32; }
+.focus-toast:empty { opacity: 0; }
 
 #solo[data-game="maze"] {
   --puzzle-ink: #204b80;

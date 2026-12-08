@@ -1,86 +1,151 @@
 import { shortPuzzleRounds } from '../../shared/difficulty.js';
-import { createPuzzleRun } from '../../shared/puzzle-run.js';
-import { makeQuestion, roundSeconds } from './rules.js';
+import { makeQuestion } from './rules.js';
+import { describeSymbol, drawSymbol } from './symbol.js';
+
+function formatTime(tenths) {
+  const minutes = Math.floor(tenths / 600);
+  const seconds = String(Math.floor(tenths / 10) % 60).padStart(2, '0');
+  return minutes + ':' + seconds + '.' + tenths % 10;
+}
 
 export function setupFocus(screen) {
   const root = screen.querySelector('#focus');
   const board = root.querySelector('.focus-board');
-  const target = root.querySelector('.focus-target strong');
+  const target = root.querySelector('.focus-target-symbol');
   const selection = root.querySelector('.focus-selection');
   const submit = root.querySelector('.focus-submit');
-  const feedback = root.querySelector('.puzzle-feedback');
-  let question, selected;
+  const toast = screen.querySelector('.focus-toast');
+  const clock = screen.querySelector('#focus-clock');
+  const title = screen.querySelector('#solo-phase');
+  const progress = screen.querySelector('#solo-progress');
+  const results = screen.querySelector('#solo-results');
+  const summary = screen.querySelector('#solo-summary');
+  const bestLabel = screen.querySelector('#solo-best');
+  const replay = screen.querySelector('#solo-replay');
+
+  const bestTimes = new Map();
+  let question, selected, level, index, total;
+  let startedAt = null, clockTimer, toastTimer;
+  let playable = false, paused = false;
+
+  function elapsed(now = performance.now()) {
+    return Math.floor((now - startedAt) / 100);
+  }
+
+  function updateClock() {
+    clock.value = formatTime(elapsed());
+  }
+
+  function showToast(outcome, message) {
+    clearTimeout(toastTimer);
+    toast.dataset.outcome = outcome;
+    toast.textContent = message;
+    toastTimer = setTimeout(() => { toast.textContent = ''; }, 1600);
+  }
 
   function showSelection() {
     selection.textContent = selected.size + ' / ' + question.count + '개 선택';
   }
 
-  function grade(expired) {
-    let hits = 0;
-    for (const [index, tile] of [...board.children].entries()) {
-      const chose = selected.has(index);
-      const match = question.cells[index] === question.target;
-      tile.disabled = true;
-      if (match && chose) hits++;
-      tile.classList.toggle('focus-answer', match);
-      tile.classList.toggle('focus-missed', match && !chose);
-      tile.classList.toggle('focus-wrong', chose && !match);
-      const label = match ? (chose ? '정답' : '놓친 정답') : chose ? '오답' : '';
-      if (label) tile.setAttribute('aria-label', tile.getAttribute('aria-label') + ', ' + label);
-    }
-    const correct = !expired && hits === question.count;
-    feedback.textContent = correct ? '성공! 표적을 모두 찾았어요.'
-      : (expired ? '시간 초과로 실패. ' : '실패. ') + question.count + '개 중 ' + hits +
-        '개를 찾았어요. 초록 테두리는 정답, 초록 점선은 놓친 정답, 빨간 테두리는 오답이에요.';
-    feedback.hidden = false;
-    submit.hidden = true;
-    run.complete(correct);
+  function showRound() {
+    question = makeQuestion(index, level);
+    selected = new Set();
+    progress.textContent = (index + 1) + ' / ' + total;
+    target.replaceChildren(drawSymbol(question.target));
+    target.setAttribute('aria-label', describeSymbol(question.target));
+    board.style.setProperty('--side', question.size);
+    board.replaceChildren(...question.cells.map((symbol, index) => {
+      const tile = document.createElement('button');
+      tile.type = 'button';
+      tile.dataset.index = index;
+      tile.append(drawSymbol(symbol));
+      tile.setAttribute('aria-label', (Math.floor(index / question.size) + 1) + '행 ' + (index % question.size + 1) + '열 ' + describeSymbol(symbol));
+      tile.setAttribute('aria-pressed', 'false');
+      return tile;
+    }));
+    showSelection();
   }
 
-  const run = createPuzzleRun(screen, root, {
-    gameId: 'focus', name: '포커스', total: shortPuzzleRounds,
-    roundSeconds,
-    onTimeout: () => grade(true),
-    render(index, title, level) {
-      question = makeQuestion(index, level);
-      selected = new Set();
-      title.textContent = '같은 표적을 모두 찾으세요';
-      target.textContent = question.target[0];
-      target.setAttribute('aria-label', question.target[1]);
-      feedback.hidden = true;
-      submit.hidden = false;
-      board.style.setProperty('--side', question.size);
-      board.replaceChildren(...question.cells.map(([symbol, label], index) => {
-        const tile = document.createElement('button');
-        tile.type = 'button';
-        tile.dataset.index = index;
-        tile.textContent = symbol;
-        tile.setAttribute('aria-label', (Math.floor(index / question.size) + 1) + '행 ' + (index % question.size + 1) + '열 ' + label);
-        tile.setAttribute('aria-pressed', 'false');
-        return tile;
-      }));
-      showSelection();
-    }
-  });
+  function finish(duration) {
+    clearInterval(clockTimer);
+    startedAt = null;
+    clock.value = formatTime(duration);
+    root.hidden = true;
+    title.textContent = '포커스 완료';
+    const key = 'mindlab:focus:best-time:' + level.toLowerCase() + ':' + total;
+    let best = bestTimes.get(key) ?? Infinity;
+    try {
+      const saved = localStorage.getItem(key);
+      const value = Number(saved);
+      if (saved !== null && Number.isSafeInteger(value) && value >= 0) best = Math.min(best, value);
+      if (duration < best) localStorage.setItem(key, String(duration));
+    } catch { /* Keep the session best when storage is unavailable. */ }
+    best = Math.min(best, duration);
+    bestTimes.set(key, best);
+    summary.textContent = '완주 시간 ' + formatTime(duration);
+    bestLabel.textContent = '최고 기록 ' + formatTime(best);
+    results.hidden = false;
+    replay.focus({ preventScroll: true });
+  }
+
+  function acceptingInput() {
+    return startedAt !== null && playable && !paused && !document.hidden;
+  }
 
   board.addEventListener('click', event => {
     const tile = event.target.closest('button');
-    if (!tile || !run.acceptingInput()) return;
-    const index = Number(tile.dataset.index);
-    if (selected.has(index)) selected.delete(index);
-    else if (selected.size < question.count) selected.add(index);
-    tile.setAttribute('aria-pressed', String(selected.has(index)));
+    if (!tile || !acceptingInput()) return;
+    const cell = Number(tile.dataset.index);
+    if (selected.has(cell)) selected.delete(cell);
+    else if (selected.size < question.count) selected.add(cell);
+    tile.setAttribute('aria-pressed', String(selected.has(cell)));
     showSelection();
   });
+
   submit.addEventListener('click', () => {
-    if (!run.acceptingInput()) return;
-    const missing = question.count - selected.size;
-    if (missing > 0) {
-      selection.textContent = missing + '개 더 선택한 뒤 제출하세요.';
+    if (!acceptingInput()) return;
+    const submittedAt = performance.now();
+    if (selected.size !== question.count || [...selected].some(cell => question.cells[cell] !== question.target)) {
+      showToast('error', '실패 · 다시 골라 주세요');
       return;
     }
-    grade(false);
+    showToast('success', '성공');
+    index++;
+    if (index === total) finish(elapsed(submittedAt));
+    else {
+      showRound();
+      title.focus({ preventScroll: true });
+    }
   });
 
-  return run;
+  return {
+    start(difficulty) {
+      clearTimeout(toastTimer);
+      toast.textContent = '';
+      index = 0;
+      level = difficulty;
+      total = shortPuzzleRounds[level];
+      title.textContent = '같은 표적을 모두 찾으세요';
+      results.hidden = true;
+      root.hidden = false;
+      clock.hidden = false;
+      showRound();
+      startedAt = performance.now();
+      updateClock();
+      clockTimer = setInterval(updateClock, 100);
+    },
+    stop() {
+      clearInterval(clockTimer);
+      clearTimeout(toastTimer);
+      toast.textContent = '';
+      startedAt = null;
+      paused = false;
+      clock.hidden = true;
+      root.hidden = true;
+      results.hidden = true;
+    },
+    active() { return startedAt !== null; },
+    setPlayable(ready) { playable = ready; },
+    setPaused(value) { paused = value; }
+  };
 }
