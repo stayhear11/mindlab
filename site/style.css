@@ -256,13 +256,15 @@ body:not(.in-game) { background: #14121d; color: #f8f4ff; }
 }
 .orientation-notice p { color: var(--muted); }
 .rotate-device {
-  width: 47px;
-  height: 31px;
+  --rotation-start: -90deg;
+  --rotation-end: 0deg;
+  width: 54px;
+  height: 32px;
   border: 3px solid var(--purple);
   border-radius: 7px;
   position: relative;
-  transform: rotate(-14deg);
-  margin-bottom: 5px;
+  transform: rotate(var(--rotation-end));
+  margin-block: 12px;
 }
 .rotate-device::after {
   content: "";
@@ -273,6 +275,20 @@ body:not(.in-game) { background: #14121d; color: #f8f4ff; }
   height: 3px;
   border-radius: 50%;
   background: var(--purple);
+}
+#solo[data-orientation="portrait"] .rotate-device {
+  --rotation-start: 0deg;
+  --rotation-end: 90deg;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rotate-device { animation: rotate-device-guide 1.6s ease-in-out infinite; }
+}
+@keyframes rotate-device-guide {
+  0% { transform: rotate(var(--rotation-start)); opacity: 0; }
+  12% { transform: rotate(var(--rotation-start)); opacity: 1; }
+  55%, 80% { transform: rotate(var(--rotation-end)); opacity: 1; }
+  94% { transform: rotate(var(--rotation-end)); opacity: 0; }
+  100% { transform: rotate(var(--rotation-start)); opacity: 0; }
 }
 .game-start-screen {
   display: grid;
