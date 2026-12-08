@@ -19,7 +19,7 @@
   white-space: pre-wrap;
   font-variant-numeric: tabular-nums;
 }
-#bid { display: grid; gap: 12px; margin-top: 10px; }
+#bid { position: relative; display: grid; gap: 12px; margin-top: 10px; }
 .bid-scoreboard { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .bid-score-side {
   display: flex;
@@ -88,8 +88,9 @@
   border: 1px solid var(--puzzle-edge);
   border-radius: 14px;
 }
-.bid-cards:has(.bid-next-card[hidden]) > div:first-child { grid-column: 1 / -1; }
+.bid-cards:has(> [hidden]) > :not([hidden]) { grid-column: 1 / -1; }
 .bid-cards > div:first-child { color: white; background: var(--puzzle-ink); }
+.bid-cards > .bid-card-spent { visibility: hidden; }
 .bid-cards span { font-size: .8rem; }
 .bid-current { font-size: 2.1rem; }
 .bid-upcoming { font-size: 1.15rem; }
@@ -97,6 +98,66 @@
 .bid-controls label { display: flex; justify-content: space-between; font-weight: 800; }
 .bid-input { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; }
 .bid-input input { width: 100%; height: 38px; accent-color: var(--puzzle-ink); }
+.bid-reveal { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.bid-reveal-side { padding: 8px; border: 1px solid var(--puzzle-edge); border-radius: 12px; background: var(--puzzle-soft); color: var(--puzzle-ink); }
+.bid-reveal-side + .bid-reveal-side { background: #f1eef8; border-color: #dcd5ea; color: #493e60; }
+.bid-reveal-side p { display: flex; justify-content: space-between; font-size: .86rem; font-weight: 750; }
+.bid-reveal-chips { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 2px; width: min(100%, 126px); margin-inline: auto; }
+.bid-reveal-chips:not(:empty) { margin-top: 6px; }
+.bid-reveal-chips span {
+  aspect-ratio: 1;
+  background: url('./assets/bid-chip.webp') center / contain no-repeat;
+  animation: bid-chip-entry .29s ease-out var(--chip-delay) both;
+}
+@keyframes bid-chip-entry {
+  from { opacity: 0; transform: translateY(-8px) scale(.65); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.bid-flying-card {
+  position: absolute;
+  z-index: 2;
+  translate: -50% -50%;
+  padding: .4em .68em;
+  border: 1px solid #fff0c6;
+  border-radius: 12px;
+  background: var(--puzzle-ink);
+  color: white;
+  box-shadow: 0 5px 14px #50331d44;
+  font-size: 1.5rem;
+  font-weight: 850;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.bid-score-awarded { animation: bid-score-awarded .42s ease-out; }
+@keyframes bid-score-awarded {
+  35% { transform: scale(1.04); box-shadow: 0 0 0 3px #cb903f70; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bid-reveal-chips span, .bid-score-awarded { animation: none; }
+}
+.bid-history-panel { border: 1px solid var(--puzzle-edge); border-radius: 12px; overflow: hidden; }
+.bid-history-panel summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 12px;
+  background: var(--puzzle-soft);
+  color: var(--puzzle-ink);
+  font-size: .9rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+.bid-history-panel summary::-webkit-details-marker { display: none; }
+.bid-history-panel summary::after {
+  content: '';
+  width: 7px;
+  height: 7px;
+  margin-right: 3px;
+  border-right: 2px solid;
+  border-bottom: 2px solid;
+  transform: rotate(45deg) translateY(-2px);
+}
+.bid-history-panel[open] summary::after { transform: rotate(225deg) translateY(-2px); }
 .bid-history {
   width: 100%;
   border-collapse: collapse;
@@ -105,7 +166,6 @@
   font-size: .81rem;
   font-variant-numeric: tabular-nums;
 }
-.bid-history caption { text-align: left; margin-bottom: 6px; font-size: .95rem; font-weight: 800; }
 .bid-history :is(th, td) { padding: clamp(4px, .72dvh, 9px) 1px; border-bottom: 1px solid #efebe3; }
 .bid-history thead { color: var(--muted); background: #f7f4ed; }
 .bid-history .bid-pending td { color: #837d74; }

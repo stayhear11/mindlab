@@ -10,6 +10,11 @@ export function setupBid(screen) {
   const amount = query('.bid-amount');
   const controls = query('.bid-controls');
   const cards = query('.bid-cards');
+  const currentCard = cards.firstElementChild;
+  const reveal = query('.bid-reveal');
+  const bidCounts = [query('.bid-player-bid'), query('.bid-ai-bid')];
+  const bidChips = [...reveal.querySelectorAll('.bid-reveal-chips')];
+  const scoreSides = [query('.bid-score-player'), query('.bid-score-ai')];
   const feedback = query('.duel-feedback');
   const next = query('.bid-next');
   const replay = query('.duel-replay');
@@ -22,6 +27,62 @@ export function setupBid(screen) {
   const chipSlots = Array.from({ length: initialChips }, () => document.createElement('span'));
   chipGrid.append(...chipSlots);
   let level, order, history, chips, scores, committed, phase = 'idle';
+  let flyingCard, flight;
+
+  function clearReveal() {
+    flight?.cancel();
+    flight = null;
+    flyingCard?.remove();
+    flyingCard = null;
+    reveal.hidden = true;
+    chipGrid.hidden = false;
+    currentCard.hidden = false;
+    currentCard.classList.remove('bid-card-spent');
+    scoreSides.forEach(side => side.classList.remove('bid-score-awarded'));
+  }
+
+  function showBids(player, opponent) {
+    [player, opponent].forEach((count, side) => {
+      bidCounts[side].textContent = count + '개';
+      bidChips[side].replaceChildren(...Array.from({ length: count }, (_, index) => {
+        const chip = document.createElement('span');
+        chip.style.setProperty('--chip-delay', Math.min(index, 12) * 24 + 'ms');
+        return chip;
+      }));
+    });
+    reveal.hidden = false;
+  }
+
+  function animateCard(destination, value, settle) {
+    const area = root.getBoundingClientRect();
+    const from = currentCard.getBoundingClientRect();
+    if (!from.width || !currentCard.animate) {
+      settle();
+      return;
+    }
+    flyingCard = document.createElement('span');
+    flyingCard.className = 'bid-flying-card';
+    flyingCard.setAttribute('aria-hidden', 'true');
+    flyingCard.textContent = value + '점';
+    flyingCard.style.left = from.left - area.left + from.width / 2 + 'px';
+    flyingCard.style.top = from.top - area.top + from.height / 2 + 'px';
+    root.append(flyingCard);
+    currentCard.classList.add('bid-card-spent');
+    const to = destination?.querySelector('strong').getBoundingClientRect();
+    const x = to ? to.left + to.width / 2 - from.left - from.width / 2 : 0;
+    const y = to ? to.top + to.height / 2 - from.top - from.height / 2 : 24;
+    const end = `translate(${x}px, ${y}px) scale(.28)`;
+    flight = flyingCard.animate(to ? [
+      { transform: 'scale(1)' },
+      { transform: end, opacity: .85, offset: .86 },
+      { transform: end, opacity: 0 }
+    ] : [
+      { transform: 'scale(1)' },
+      { transform: 'rotate(-8deg) scale(1.07)', offset: .38 },
+      { transform: end + ' rotate(20deg)', opacity: 0 }
+    ], { duration: 540, easing: 'ease-in-out', fill: 'forwards' });
+    flight.onfinish = settle;
+  }
 
   function updateScores() {
     playerPoints.textContent = scores[0];
@@ -32,6 +93,7 @@ export function setupBid(screen) {
   }
 
   function resetRecord() {
+    query('.bid-history-panel').open = false;
     record.replaceChildren();
     for (let i = 1; i <= deck.length; i++) {
       const row = record.insertRow();
@@ -48,6 +110,8 @@ export function setupBid(screen) {
   }
 
   function round() {
+    clearReveal();
+    cards.hidden = false;
     const index = history.length;
     const value = order[index];
     const upcoming = order[index + 1];
@@ -81,17 +145,41 @@ export function setupBid(screen) {
     if (phase !== 'bidding') return;
     const value = order[history.length];
     history.push({ player, opponent: committed, value });
-    phase = 'reveal';
+    phase = 'settling';
     clock.stop();
     chips[0] -= player;
     chips[1] -= committed;
     const winner = Math.sign(player - committed);
-    if (winner) scores[winner > 0 ? 0 : 1] += value;
     updateScores();
     controls.hidden = true;
+    // Keep the remaining chip count visible while making room for both bids.
+    chipGrid.hidden = true;
+    showBids(player, committed);
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      settleRound(player, expired, value, winner);
+    } else {
+      const destination = winner ? scoreSides[winner > 0 ? 0 : 1] : null;
+      clock.start(760, () => animateCard(destination, value,
+        () => settleRound(player, expired, value, winner)), false);
+    }
+  }
+
+  function settleRound(player, expired, value, winner) {
+    if (phase !== 'settling') return;
+    phase = 'reveal';
+    flyingCard?.remove();
+    flyingCard = flight = null;
+    currentCard.hidden = true;
+    cards.hidden = history.length === order.length;
+    if (winner) {
+      const side = winner > 0 ? 0 : 1;
+      scores[side] += value;
+      scoreSides[side].classList.add('bid-score-awarded');
+    }
+    updateScores();
     feedback.hidden = false;
     const result = winner > 0 ? `내가 ${value}점을 가져왔어요.` :
-      winner < 0 ? `AI가 ${value}점을 가져갔어요.` : '같은 입찰액이라 카드를 버렸어요.';
+      winner < 0 ? `AI가 ${value}점을 가져갔어요.` : '무승부. 카드를 버렸어요.';
     feedback.textContent = `${expired ? '시간 초과 · ' : ''}나 ${player}개 · AI ${committed}개. ${result}`;
     const row = record.rows[history.length - 1];
     row.className = winner > 0 ? 'bid-player-win' : winner < 0 ? 'bid-ai-win' : '';
@@ -107,6 +195,7 @@ export function setupBid(screen) {
 
   function finish() {
     phase = 'finished';
+    clearReveal();
     cards.hidden = next.hidden = true;
     replay.hidden = false;
     const direction = Math.sign(scores[0] - scores[1]);
@@ -156,11 +245,12 @@ export function setupBid(screen) {
     },
     stop() {
       clock.stop();
+      clearReveal();
       root.hidden = true;
       phase = 'idle';
     },
     setPlayable: clock.setPlayable,
     setPaused: clock.setPaused,
-    active: () => phase === 'bidding' || phase === 'reveal'
+    active: () => phase === 'bidding' || phase === 'settling' || phase === 'reveal'
   };
 }

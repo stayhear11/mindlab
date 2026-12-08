@@ -230,14 +230,26 @@
             </div>
             <button class="primary bid-submit" type="button">입찰</button>
           </div>
+          <div class="bid-reveal" aria-label="공개된 입찰" hidden>
+            <div class="bid-reveal-side">
+              <p>나 <strong class="bid-player-bid"></strong></p>
+              <div class="bid-reveal-chips" aria-hidden="true"></div>
+            </div>
+            <div class="bid-reveal-side">
+              <p>AI <strong class="bid-ai-bid"></strong></p>
+              <div class="bid-reveal-chips" aria-hidden="true"></div>
+            </div>
+          </div>
           <p class="duel-feedback" role="status" hidden></p>
           <button class="primary bid-next" type="button" hidden>다음 입찰</button>
           <button class="primary duel-replay" type="button" hidden>다시 대결</button>
-          <table class="bid-history">
-            <caption>입찰 기록</caption>
-            <thead><tr><th scope="col">판</th><th scope="col">카드</th><th scope="col">나</th><th scope="col">AI</th><th scope="col">획득</th></tr></thead>
-            <tbody class="bid-record"></tbody>
-          </table>
+          <details class="bid-history-panel">
+            <summary>입찰 기록</summary>
+            <table class="bid-history" aria-label="입찰 기록">
+              <thead><tr><th scope="col">판</th><th scope="col">카드</th><th scope="col">나</th><th scope="col">AI</th><th scope="col">획득</th></tr></thead>
+              <tbody class="bid-record"></tbody>
+            </table>
+          </details>
         </div>
         <div id="territory" hidden>
           <div class="territory-board" role="group" aria-label="9행 9열 게임판"></div>
