@@ -184,8 +184,10 @@ body:not(.in-game) footer { color: #c8bdd7; }
 .mint { background: #dcf4e7; color: #246747; }
 .peach { background: #fae7d8; color: #8e4d20; }
 .card-text { padding-inline: 5px; word-break: keep-all; overflow-wrap: anywhere; }
-.card-text strong { font-size: 1.05rem; }
-.card-text > span { display: block; margin-top: 3px; color: #e9dff2; font-size: .77rem; line-height: 1.35; }
+.card-title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 5px; }
+.card-title strong { font-size: 1.05rem; }
+.card-title small { color: #d4c5df; font-size: .72rem; }
+.card-description { display: block; margin-top: 3px; color: #e9dff2; font-size: .77rem; line-height: 1.35; }
 
 .in-game .site-header, .in-game footer { display: none; }
 #equal {

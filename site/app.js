@@ -232,7 +232,10 @@ for (const entry of games) {
         ${versus ? '<span class="game-orientation game-versus" aria-label="AI와 대결">VS</span>' : ''}
       </span>
     </span>
-    <span class="card-text"><strong>${name}</strong><span>${description}</span></span>`;
+    <span class="card-text">
+      <span class="card-title"><strong>${name}</strong><small lang="en">${english}</small></span>
+      <span class="card-description">${description}</span>
+    </span>`;
   button.addEventListener('click', () => openGame(entry, button));
   gameButtons.set(english, { entry, button });
   select('games').append(button);
