@@ -1,0 +1,102 @@
+#solo[data-game="bid"] {
+  --puzzle-ink: #784817;
+  --puzzle-soft: #fff4d7;
+  --puzzle-edge: #efd5a2;
+}
+#solo[data-game="territory"] {
+  --puzzle-ink: #215e4e;
+  --puzzle-soft: #e6f6ee;
+  --puzzle-edge: #b7dacd;
+}
+#solo[data-game="bid"] .solo-layout { max-width: 480px; }
+#solo[data-game="bid"] .puzzle-meta,
+#solo[data-game="territory"] .puzzle-meta { justify-content: space-between; }
+#solo[data-game="bid"] :is(#solo-progress, #solo-score),
+#solo[data-game="territory"] :is(#solo-progress, #solo-score) { display: none; }
+.duel-score {
+  font-size: .9rem;
+  font-weight: 800;
+  white-space: pre-wrap;
+  font-variant-numeric: tabular-nums;
+}
+#bid { display: grid; gap: 12px; margin-top: 10px; }
+.bid-cards { display: grid; grid-template-columns: 3fr 2fr; gap: 8px; }
+.bid-cards > div {
+  min-width: 0;
+  display: grid;
+  align-content: center;
+  text-align: center;
+  gap: 4px;
+  padding: 12px 4px;
+  color: var(--puzzle-ink);
+  background: var(--puzzle-soft);
+  border: 1px solid var(--puzzle-edge);
+  border-radius: 14px;
+}
+.bid-cards > div:first-child { color: white; background: var(--puzzle-ink); }
+.bid-cards span { font-size: .8rem; }
+.bid-current { font-size: 2.1rem; }
+.bid-upcoming { font-size: 1.15rem; }
+.bid-controls { display: grid; gap: 8px; }
+.bid-controls label { display: flex; justify-content: space-between; font-weight: 800; }
+.bid-input { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; }
+.bid-input input { width: 100%; height: 38px; accent-color: var(--puzzle-ink); }
+#bid details { color: var(--muted); font-size: .85rem; }
+#bid summary { cursor: pointer; }
+.bid-record { margin-top: 8px; padding-inline-start: 1.4em; }
+.bid-record li { margin-block: 3px; }
+.duel-feedback { font-size: .88rem; color: var(--muted); }
+#bid .duel-feedback { padding: 10px; border-radius: 10px; background: var(--puzzle-soft); }
+
+#territory {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(10px, 3vw, 26px);
+  margin-top: 8px;
+}
+.territory-board {
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  gap: 2px;
+  width: min(100%, max(180px, 100dvh - 145px), 430px);
+  aspect-ratio: 1;
+  margin-inline: auto;
+}
+.territory-board button {
+  padding: 0;
+  min-width: 0;
+  min-height: 0;
+  border: 0;
+  border-radius: 3px;
+  background: #edf0ed;
+}
+.territory-board [data-owner="1"] { background: #24876d; }
+.territory-board [data-owner="2"] { background: #906092; }
+.territory-board .valid {
+  background: #d7f0e8;
+  box-shadow: inset 0 0 0 1px #4c9380;
+}
+.territory-board .preview { background: #69c9ac; box-shadow: inset 0 0 0 1px #25705d; }
+.territory-board .last-ai { box-shadow: inset 0 0 0 2px #593461, inset 0 0 0 4px #e7c4ec; }
+.territory-panel { display: grid; gap: 8px; }
+.territory-offer, .territory-actions { display: grid; gap: 6px; }
+.territory-offer { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.territory-actions { grid-template-columns: 1fr 1fr; }
+.territory-offer button {
+  --tile: clamp(6px, 1.9vw, 11px);
+  display: grid;
+  grid-template: repeat(4, var(--tile)) / repeat(4, var(--tile));
+  justify-content: center;
+  align-content: center;
+  gap: 1px;
+  padding: 5px 1px;
+  min-height: 48px;
+  background: #eff1ec;
+  border: 1px solid transparent;
+  border-radius: 9px;
+}
+.territory-offer button[aria-pressed="true"] { border-color: #398370; background: var(--puzzle-soft); }
+.territory-offer i { background: #367c65; border-radius: 2px; }
+.territory-panel .duel-feedback { min-height: 2.7em; }
+#territory:has(.duel-replay:not([hidden])) .territory-actions { display: none; }

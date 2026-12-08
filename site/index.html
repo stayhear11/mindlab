@@ -11,6 +11,7 @@
   <link rel="apple-touch-icon" href="./assets/tiles-192.png">
   <link rel="stylesheet" href="./style.css">
   <link rel="stylesheet" href="./puzzles.css">
+  <link rel="stylesheet" href="./duels.css">
   <script type="module" src="./app.js"></script>
 </head>
 <body>
@@ -29,7 +30,7 @@
       <section class="hero">
         <div>
           <h1>생각을<br>플레이하다<span>.</span></h1>
-          <p>일곱 가지 두뇌 퍼즐, 마인드랩</p>
+          <p>아홉 가지 두뇌 게임, 마인드랩</p>
         </div>
         <div class="hero-art" aria-hidden="true">
           <i></i><i></i><i></i>
@@ -179,6 +180,39 @@
           <div class="sequence-review">
             <p class="puzzle-feedback" role="status" hidden></p>
             <button class="primary puzzle-next" type="button" hidden>다음 문제</button>
+          </div>
+        </div>
+        <div id="bid" hidden>
+          <p class="duel-score"></p>
+          <div class="bid-cards">
+            <div><span>이번 카드</span><strong class="bid-current"></strong></div>
+            <div><span>다음 카드</span><strong class="bid-upcoming"></strong></div>
+          </div>
+          <div class="bid-controls">
+            <label for="bid-amount">입찰할 칩 <output class="bid-selection" for="bid-amount"></output></label>
+            <div class="bid-input">
+              <button class="quiet" data-step="-1" type="button" aria-label="칩 하나 빼기">−</button>
+              <input id="bid-amount" class="bid-amount" type="range" min="0" step="1">
+              <button class="quiet" data-step="1" type="button" aria-label="칩 하나 추가">+</button>
+            </div>
+            <button class="primary bid-submit" type="button">입찰</button>
+          </div>
+          <p class="duel-feedback" role="status" hidden></p>
+          <button class="primary bid-next" type="button" hidden>다음 입찰</button>
+          <button class="primary duel-replay" type="button" hidden>다시 대결</button>
+          <details hidden><summary>입찰 기록</summary><ol class="bid-record"></ol></details>
+        </div>
+        <div id="territory" hidden>
+          <div class="territory-board" role="group" aria-label="9행 9열 게임판"></div>
+          <div class="territory-panel">
+            <p class="duel-score"></p>
+            <div class="territory-offer" role="group" aria-label="공용 타일"></div>
+            <p class="duel-feedback" role="status"></p>
+            <div class="territory-actions">
+              <button class="quiet territory-rotate" type="button">회전</button>
+              <button class="primary territory-place" type="button">놓기</button>
+            </div>
+            <button class="primary duel-replay" type="button" hidden>다시 대결</button>
           </div>
         </div>
         <div id="solo-results" class="puzzle-results" hidden>

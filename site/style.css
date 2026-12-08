@@ -117,6 +117,7 @@ footer { display: flex; align-items: center; justify-content: space-between; mar
 .game-card:hover { border-color: #8d71e4; }
 .game-icon-stack { display: grid; justify-items: center; gap: 4px; }
 .game-icon { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 12px; font-size: 1.6rem; font-weight: 800; }
+.game-badges { display: flex; gap: 3px; }
 .game-orientation {
   padding: 2px 6px;
   border-radius: 5px;
@@ -127,6 +128,7 @@ footer { display: flex; align-items: center; justify-content: space-between; mar
 }
 .game-orientation.landscape { color: #36518c; background: #e8edfb; }
 .game-orientation.portrait { color: #68487a; background: #f1e9f6; }
+.game-orientation.game-versus { color: #70243e; background: #f9e2ea; padding-inline: 4px; }
 .violet { background: #e4daff; color: #5124c1; }
 .yellow { background: #f5f0ae; color: #61541b; }
 .blue { background: #e0e8ff; color: #344e96; }

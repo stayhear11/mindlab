@@ -8,6 +8,8 @@ import { setupDeduction } from './games/deduction/game.js';
 import { setupMirror } from './games/mirror/game.js';
 import { setupFocus } from './games/focus/game.js';
 import { roundSeconds as focusRoundSeconds } from './games/focus/rules.js';
+import { setupBid } from './games/bid/game.js';
+import { setupTerritory } from './games/territory/game.js';
 import { setupMaze } from './games/maze/game.js';
 
 const home = document.querySelector('#home');
@@ -76,7 +78,7 @@ const shortRoundHelp = difficulties.map(level => level + ' ' + shortPuzzleRounds
 const games = [
   {
     name: '이퀄', english: 'Equal', icon: '=', description: '숫자와 연산기호를 배치해 등식 완성', color: 'violet',
-    screen: equalScreen, game: setupEqual(), orientation: 'landscape',
+    screen: equalScreen, game: setupEqual(), orientation: 'landscape', versus: true,
     help: [
       '1. 모든 칸을 채워 좌변과 우변이 같은 등식을 만드세요. 처음에는 같은 타일을 두 번 쓸 수 없고 =가 꼭 필요합니다. ^는 거듭제곱입니다.',
       '2. 타일을 끌어 놓아 배치하거나 교체하세요. 타일을 아래 타일함으로 끌면 뺄 수 있습니다. 탭으로도 조작할 수 있습니다.',
@@ -136,6 +138,25 @@ const games = [
       '가장 적은 이동 횟수로 도착하면 1점이에요. 더 많이 이동했다면 최단 경로를 보라색으로 보여줘요.',
       '출발점으로 버튼을 누르면 같은 미로를 처음부터 시도할 수 있어요. 시간 제한 없이 총 6문제를 풉니다.'
     ]
+  },
+  {
+    name: '비드', english: 'Bid', icon: '◆', description: '칩을 나눠 써서 승점 카드 가져오기', color: 'yellow',
+    screen: soloScreen, game: setupBid(solo), orientation: 'portrait', versus: true,
+    help: [
+      '나와 AI는 칩 30개씩으로 시작해요. 이번 점수와 다음 점수를 보고 15초 안에 입찰하세요.',
+      '더 많은 칩을 낸 쪽이 승점을 얻고, 같은 수를 내면 카드를 버려요. 두 쪽 모두 낸 칩을 잃습니다.',
+      '시간이 지나면 칩 0개를 입찰해요. 7라운드 뒤 승점이 많은 쪽이 이겨요.'
+    ]
+  },
+  {
+    name: '땅따먹기', english: 'Territory', icon: '▦', description: '타일로 길목을 막고 더 많은 땅 차지하기', color: 'mint',
+    screen: soloScreen, game: setupTerritory(solo), orientation: 'landscape', versus: true,
+    help: [
+      '공용 타일 3개 중 하나를 골라 내 땅과 한 변이 닿게 놓으세요. 다른 타일과 겹칠 수 없어요.',
+      '타일을 돌려 표시된 위치에 미리 놓아 보고, 놓기 버튼으로 확정하세요. 쓴 타일은 새 타일로 바뀝니다.',
+      '내 턴에는 25초가 주어져요. 시간이 지나거나 놓을 자리가 없으면 패스합니다.',
+      '보드가 가득 차거나 두 쪽이 연속으로 패스하면 차지한 칸이 많은 쪽이 이겨요.'
+    ]
   }
 ];
 
@@ -184,13 +205,16 @@ function openGame(entry, opener, { fromHistory = false } = {}) {
 
 const gameButtons = new Map();
 for (const entry of games) {
-  const {name, english, icon, description, color, orientation} = entry;
+  const {name, english, icon, description, color, orientation, versus} = entry;
   const button = document.createElement('button');
   button.className = 'game-card';
   button.innerHTML = `
     <span class="game-icon-stack">
       <span class="game-icon ${color}" aria-hidden="true">${icon}</span>
-      <span class="game-orientation ${orientation}">${orientation === 'landscape' ? '가로' : '세로'}</span>
+      <span class="game-badges">
+        <span class="game-orientation ${orientation}">${orientation === 'landscape' ? '가로' : '세로'}</span>
+        ${versus ? '<span class="game-orientation game-versus" aria-label="AI와 대결">VS</span>' : ''}
+      </span>
     </span>
     <span class="card-text"><strong>${name}</strong><small>${english}</small><span>${description}</span></span>
     <span class="chevron" aria-hidden="true"></span>`;
@@ -378,9 +402,9 @@ for (const screen of [equalScreen, soloScreen]) {
   });
 }
 
-select('solo-replay').addEventListener('click', () => {
-  begin(session.level);
-});
+for (const replay of solo.querySelectorAll('#solo-replay, .duel-replay')) {
+  replay.addEventListener('click', () => begin(session.level));
+}
 
 // Installed Android PWAs can receive a close request before any history traversal.
 armCloseWatcher();
