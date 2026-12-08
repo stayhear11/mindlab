@@ -7,6 +7,7 @@ const rounds = [
   [6, 9, 3800], [6, 10, 4000]
 ];
 const hardCounts = [5, 5, 7, 8, 9, 9, 10, 11, 12, 13];
+const resultTime = 2000;
 
 export function setupRecall(screen) {
   const root = screen.querySelector('#recall');
@@ -14,13 +15,13 @@ export function setupRecall(screen) {
   const board = root.querySelector('.recall-board');
   const hint = root.querySelector('.puzzle-hint');
   const confirm = root.querySelector('.recall-confirm');
-  const next = root.querySelector('.puzzle-next');
   const score = createScoreboard(screen, 'recall', shortPuzzleRounds);
   const stages = [...root.querySelector('.recall-stages').children];
   let phase = 'idle';
   let playable = false;
+  let paused = false;
   let level, roundCount;
-  let round, required, remaining, previewStarted, timer;
+  let round, required, remaining, stageStarted, timer;
   let targets, selected;
 
   function showStage(current) {
@@ -40,14 +41,18 @@ export function setupRecall(screen) {
 
   function tick() {
     clearTimeout(timer);
-    if (phase !== 'preview') return;
+    if (phase !== 'preview' && phase !== 'feedback') return;
     const now = performance.now();
-    if (previewStarted !== null) remaining = Math.max(0, remaining - (now - previewStarted));
-    previewStarted = null;
-    if (!playable || document.hidden) return;
+    if (stageStarted !== null) remaining = Math.max(0, remaining - (now - stageStarted));
+    stageStarted = null;
+    if (!playable || paused || document.hidden) return;
     if (remaining > 0) {
-      previewStarted = now;
+      stageStarted = now;
       timer = setTimeout(tick, remaining);
+      return;
+    }
+    if (phase === 'feedback') {
+      advance();
       return;
     }
     phase = 'select';
@@ -76,11 +81,10 @@ export function setupRecall(screen) {
     phase = 'preview';
     showStage(0);
     remaining = duration;
-    previewStarted = null;
+    stageStarted = null;
     score.showRound(round + 1);
     title.textContent = '빛나는 칸을 기억하세요';
     hint.textContent = count + '칸';
-    next.hidden = true;
     confirm.hidden = true;
     board.style.setProperty('--columns', size);
     board.replaceChildren(...Array.from({ length: positions.length }, (_, index) => {
@@ -99,7 +103,7 @@ export function setupRecall(screen) {
 
   board.addEventListener('click', event => {
     const tile = event.target.closest('button');
-    if (phase !== 'select' || !playable || !tile) return;
+    if (phase !== 'select' || !playable || paused || !tile) return;
     const index = Number(tile.dataset.position);
     if (selected.has(index)) selected.delete(index);
     else if (selected.size < required) selected.add(index);
@@ -107,7 +111,7 @@ export function setupRecall(screen) {
   });
 
   confirm.addEventListener('click', () => {
-    if (phase !== 'select' || !playable || selected.size !== required) return;
+    if (phase !== 'select' || !playable || paused || selected.size !== required) return;
     phase = 'feedback';
     showStage(2);
     let hits = 0;
@@ -117,7 +121,6 @@ export function setupRecall(screen) {
       tile.disabled = true;
       if (chose && target) {
         tile.className = 'hit';
-        tile.textContent = '✓';
         tile.setAttribute('aria-label', tile.dataset.label + ', 정답');
         hits++;
       } else if (target) {
@@ -135,13 +138,12 @@ export function setupRecall(screen) {
     title.textContent = hits === required ? '모두 기억했어요' : required + '칸 중 ' + hits + '칸 정답';
     hint.textContent = hits === required ? '' : '○ 놓친 칸 · × 잘못 고른 칸';
     confirm.hidden = true;
-    next.textContent = round === roundCount - 1 ? '결과 보기' : '다음 문제';
-    next.hidden = false;
-    next.focus({ preventScroll: true });
+    remaining = resultTime;
+    stageStarted = null;
+    tick();
   });
 
-  next.addEventListener('click', () => {
-    if (phase !== 'feedback') return;
+  function advance() {
     if (++round < roundCount) {
       showRound();
       title.focus({ preventScroll: true });
@@ -152,7 +154,7 @@ export function setupRecall(screen) {
     title.textContent = '리콜 완료';
     score.finish();
     screen.querySelector('#solo-replay').focus({ preventScroll: true });
-  });
+  }
 
   document.addEventListener('visibilitychange', tick);
 
@@ -164,8 +166,9 @@ export function setupRecall(screen) {
       round = 0;
       showRound();
     },
-    stop() { clearTimeout(timer); phase = 'idle'; root.hidden = true; },
+    stop() { clearTimeout(timer); paused = false; phase = 'idle'; root.hidden = true; },
     active() { return phase !== 'idle' && phase !== 'finished'; },
-    setPlayable(ready) { playable = ready; tick(); }
+    setPlayable(ready) { playable = ready; tick(); },
+    setPaused(value) { paused = value; tick(); }
   };
 }

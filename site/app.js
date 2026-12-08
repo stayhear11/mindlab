@@ -111,6 +111,7 @@ const games = [
     screen: soloScreen, game: setupDeduction(solo), orientation: 'portrait',
     help: [
       '단서를 읽고 사람들을 맨 앞부터 차례대로 배치하세요. 이름을 누르면 첫 빈칸에 들어갑니다.',
+      '인물 카드를 원하는 칸으로 끌어 놓으세요. 배치한 두 카드는 끌어서 자리를 바꿀 수 있어요.',
       '배치한 이름을 누르면 빼고, 뒤에 있던 이름은 앞으로 당겨져요.',
       '문제당 45초 안에 모든 칸을 채우고 확인을 누르세요. ' + shortRoundHelp
     ]

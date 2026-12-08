@@ -87,7 +87,6 @@
   border-color: var(--puzzle-ink);
   box-shadow: inset 0 0 0 2px var(--puzzle-ink);
 }
-.recall-board button[aria-pressed="true"]:not(:disabled)::after { content: "✓"; }
 .recall-board button.miss { color: #744508; background: #fff3d4; border-color: #bc8a37; }
 #solo .hit { color: #125139; background: #d3f0df; border-color: #70b892; }
 #solo .wrong { color: #852e3e; background: #f9dce1; border-color: #da8c9a; }
@@ -189,6 +188,28 @@
 }
 .deduction-slots button.filled { border-style: solid; background: var(--puzzle-soft); }
 .deduction-choices button:disabled { opacity: .48; }
+.deduction-slots button, .deduction-choices button { touch-action: none; user-select: none; }
+.deduction-slots button:enabled, .deduction-choices button:enabled { cursor: grab; }
+.deduction-dragging { opacity: .4; }
+.deduction-drop-target { outline: 2px solid #94416c; outline-offset: -2px; }
+.deduction-person { display: grid; justify-items: center; gap: 3px; pointer-events: none; }
+.deduction-drag-card {
+  position: fixed;
+  z-index: 5;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  padding: 5px 1px;
+  border: 1px solid #bf7b9f;
+  border-radius: 10px;
+  background: #fff2f9;
+  color: #882854;
+  box-shadow: 0 6px 14px #68234850;
+  font-size: clamp(.72rem, 3.3vw, .88rem);
+  font-weight: 800;
+}
 .deduction-portrait {
   position: relative;
   display: block;
