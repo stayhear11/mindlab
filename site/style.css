@@ -206,6 +206,8 @@ body:not(.in-game) { background: #14121d; color: #f8f4ff; }
 .card-title strong { flex: none; font-size: 1.05rem; }
 .card-title small { color: #d4c5df; font-size: .72rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @media (max-width: 420px) {
+  .game-filters { gap: 5px; }
+  .game-filters button { padding-inline: 10px; }
   .card-title small { position: absolute; width: 1px; height: 1px; margin: -1px; clip-path: inset(50%); }
 }
 .card-description { display: block; margin-top: 3px; color: #e9dff2; font-size: .77rem; line-height: 1.35; }

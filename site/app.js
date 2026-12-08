@@ -285,7 +285,8 @@ for (const filterButton of gameFilters) {
     const filter = filterButton.dataset.filter;
     for (const option of gameFilters) option.setAttribute('aria-pressed', String(option === filterButton));
     for (const { entry, button } of gameButtons.values()) {
-      button.hidden = filter !== 'all' && Boolean(entry.versus) !== (filter === 'versus');
+      const mode = entry.versus ? 'versus' : 'solo';
+      button.hidden = filter !== 'all' && filter !== mode && filter !== entry.orientation;
     }
   });
 }
