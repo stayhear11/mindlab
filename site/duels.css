@@ -8,7 +8,7 @@
   --puzzle-soft: #e6f6ee;
   --puzzle-edge: #b7dacd;
 }
-#solo[data-game="bid"] .solo-layout { max-width: 540px; }
+#solo[data-game="bid"] .solo-layout { max-width: 540px; background: linear-gradient(155deg, #fff7e6, #fff 52%); }
 #solo[data-game="bid"] .puzzle-meta,
 #solo[data-game="territory"] .puzzle-meta { justify-content: space-between; }
 #solo[data-game="bid"] :is(#solo-progress, #solo-score),
@@ -53,22 +53,31 @@
   font-weight: 800;
 }
 .bid-balance { font-size: 1.08rem; font-variant-numeric: tabular-nums; }
-.bid-chip-grid {
+.bid-chip-trays {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr)) 5px repeat(5, minmax(0, 1fr));
-  gap: 4px;
-  width: min(100%, 320px);
+  grid-template-columns: 1fr 1fr;
+  align-items: stretch;
+  gap: 8px;
+  width: 100%;
 }
-.bid-chip-grid span {
+.bid-chip-grid, .bid-stake-grid {
+  display: grid;
+  align-content: center;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 2px;
+  width: min(100%, 132px);
+  margin-inline: auto;
+}
+.bid-chip-grid span, .bid-stake-grid span {
   aspect-ratio: 1;
-  border: 1px dashed #d8c6ac;
   border-radius: 50%;
 }
-.bid-chip-grid span:nth-child(10n + 6) { grid-column-start: 7; }
-.bid-chip-grid .has-chip {
-  border: 0;
+.bid-chip-grid span:not(.has-chip) { border: 1px dashed #d8c6ac; }
+.bid-chip-trays .has-chip {
   background: url('./assets/bid-chip.webp') center / contain no-repeat;
 }
+.bid-stakes { min-width: 0; padding: 4px 5px; border-radius: 10px; border: 1px dashed #bd9868; background: #f7ead2; }
+.bid-stakes > span { display: block; margin-bottom: 2px; font-size: .72rem; font-weight: 800; text-align: center; }
 .bid-cards { display: grid; grid-template-columns: 3fr 2fr; gap: 8px; }
 .bid-cards > div {
   min-width: 0;
@@ -83,7 +92,7 @@
   border-radius: 14px;
 }
 .bid-cards:has(> [hidden]) > :not([hidden]) { grid-column: 1 / -1; }
-.bid-cards > div:first-child { color: white; background: var(--puzzle-ink); }
+.bid-cards > div:first-child { color: white; background: radial-gradient(ellipse at top, #ab6d2d, var(--puzzle-ink) 75%); box-shadow: inset 0 -3px #4d280735; }
 .bid-cards > .bid-card-spent { visibility: hidden; }
 .bid-cards span { font-size: .8rem; }
 .bid-current { font-size: 2.1rem; }
@@ -168,6 +177,25 @@
 .bid-history .bid-ai-win td:last-child { color: #493e60; background: #f1eef8; font-weight: 800; }
 .duel-feedback { font-size: .88rem; color: var(--muted); }
 #bid .duel-feedback { padding: 10px; border-radius: 10px; background: var(--puzzle-soft); }
+@media (max-height: 650px) and (orientation: portrait) {
+  #solo[data-game="bid"] .game-nav { margin-bottom: 8px; }
+  #solo[data-game="bid"] .solo-layout { padding: 10px; }
+  #bid { gap: 6px; margin-top: 6px; }
+  .bid-score-side { min-height: 43px; padding: 6px 8px; }
+  .bid-wallet { padding: 6px 8px; gap: 4px; }
+  .bid-chip-grid, .bid-stake-grid, .bid-reveal-chips { max-width: 96px; }
+  .bid-cards > div { padding-block: 7px; }
+  .bid-current, .bid-upcoming { line-height: 1; }
+  .bid-controls { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 8px; }
+  .bid-controls label { grid-column: 1 / -1; }
+  .bid-input { gap: 5px; }
+  .bid-input .quiet { min-width: 32px; padding-inline: 7px; }
+  .bid-input input { height: 32px; }
+  .bid-history-panel summary { padding-block: 5px; }
+}
+@media (max-width: 360px) {
+  #solo[data-game="bid"] .game-nav button { padding-inline: 7px; font-size: .8rem; }
+}
 
 #territory {
   display: grid;

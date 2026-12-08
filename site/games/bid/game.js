@@ -23,8 +23,12 @@ export function setupBid(screen) {
   const aiPoints = query('.bid-ai-points');
   const aiChips = query('.bid-ai-chips');
   const chipGrid = query('.bid-chip-grid');
+  const trays = query('.bid-chip-trays');
+  const stakeGrid = query('.bid-stake-grid');
   const chipSlots = Array.from({ length: initialChips }, () => document.createElement('span'));
+  const stakeSlots = chipSlots.map(() => document.createElement('span'));
   chipGrid.append(...chipSlots);
+  stakeGrid.append(...stakeSlots);
   let level, order, history, chips, scores, committed, phase = 'idle';
   let flyingCard, flight;
 
@@ -34,7 +38,7 @@ export function setupBid(screen) {
     flyingCard?.remove();
     flyingCard = null;
     reveal.hidden = true;
-    chipGrid.hidden = false;
+    trays.hidden = false;
     currentCard.hidden = false;
     currentCard.classList.remove('bid-card-spent');
     scoreSides.forEach(side => side.classList.remove('bid-score-awarded'));
@@ -102,7 +106,23 @@ export function setupBid(screen) {
   }
 
   function updateAmount() {
-    query('.bid-selection').value = amount.value + '개';
+    const count = +amount.value;
+    const previous = stakeSlots.filter(slot => slot.classList.contains('has-chip')).length;
+    if (count !== previous && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      for (let index = Math.max(Math.min(count, previous), Math.max(count, previous) - 12); index < Math.max(count, previous); index++) {
+        const wallet = chipSlots[chips[0] - 1 - index];
+        const stake = stakeSlots[index];
+        if (!wallet) continue;
+        const [from, to] = count > previous ? [wallet, stake] : [stake, wallet];
+        const a = from.getBoundingClientRect(), b = to.getBoundingClientRect();
+        to.getAnimations().forEach(animation => animation.cancel());
+        to.animate?.([{ transform: `translate(${a.x - b.x}px, ${a.y - b.y}px) scale(.8)` },
+          { transform: 'none' }], { duration: 230, easing: 'ease-out' });
+      }
+    }
+    stakeSlots.forEach((slot, index) => slot.classList.toggle('has-chip', index < count));
+    chipSlots.forEach((slot, index) => slot.classList.toggle('has-chip', index < chips[0] - count));
+    query('.bid-selection').value = count + '개';
     for (const button of controls.querySelectorAll('[data-step]')) {
       button.disabled = +button.dataset.step < 0 ? +amount.value === 0 : +amount.value === chips[0];
     }
@@ -133,6 +153,7 @@ export function setupBid(screen) {
     amount.max = chips[0];
     amount.value = 0;
     amount.disabled = chips[0] === 0;
+    stakeSlots.forEach(slot => slot.classList.remove('has-chip'));
     updateAmount();
     feedback.hidden = true;
     controls.hidden = false;
@@ -151,7 +172,7 @@ export function setupBid(screen) {
     updateScores();
     controls.hidden = true;
     // Keep the remaining chip count visible while making room for both bids.
-    chipGrid.hidden = true;
+    trays.hidden = true;
     showBids(player, committed);
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
       settleRound(player, expired, value, winner);

@@ -13,6 +13,7 @@ export function setupFocus(screen) {
   const board = root.querySelector('.focus-board');
   const target = root.querySelector('.focus-target-symbol');
   const selection = root.querySelector('.focus-selection');
+  const meter = root.querySelector('.focus-progress');
   const submit = root.querySelector('.focus-submit');
   const status = root.querySelector('.focus-status');
   const toast = status.querySelector('.focus-toast');
@@ -46,6 +47,8 @@ export function setupFocus(screen) {
 
   function showSelection() {
     selection.textContent = selected.size + ' / ' + question.count + '개 선택';
+    meter.max = question.count;
+    meter.value = selected.size;
   }
 
   function showRound() {
@@ -99,7 +102,12 @@ export function setupFocus(screen) {
     if (!tile || !acceptingInput()) return;
     const cell = Number(tile.dataset.index);
     if (selected.has(cell)) selected.delete(cell);
-    else if (selected.size < question.count) selected.add(cell);
+    else if (selected.size < question.count) {
+      selected.add(cell);
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        tile.animate?.([{ transform: 'scale(.92)' }, { transform: 'scale(1)' }], { duration: 150, easing: 'ease-out' });
+      }
+    }
     tile.setAttribute('aria-pressed', String(selected.has(cell)));
     showSelection();
   });

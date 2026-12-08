@@ -55,6 +55,8 @@ export function setupEqual() {
   for (const value of symbols) {
     const button = tileButton();
     button.dataset.symbol = value;
+    button.classList.toggle('equal-sign', value === '=');
+    button.classList.toggle('operator', !/^\d$/.test(value));
     button.textContent = value;
     button.setAttribute('aria-label', symbolNames[value] ?? value);
     palette.append(button);
@@ -63,8 +65,14 @@ export function setupEqual() {
   function renderTiles() {
     tiles.forEach((value, index) => {
       const button = board.children[index];
-      button.textContent = value || '·';
+      if (button.textContent !== (value || '·')) {
+        button.textContent = value || '·';
+        if (value && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          button.animate?.([{ transform: 'scale(.86)' }, { transform: 'scale(1)' }], { duration: 155, easing: 'ease-out' });
+        }
+      }
       button.classList.toggle('filled', Boolean(value));
+      button.classList.toggle('equal-sign', value === '=');
       button.setAttribute('aria-label', (index + 1) + '번 칸, ' + (symbolNames[value] ?? value ?? '빈칸'));
       button.setAttribute('aria-pressed', String(selected === index));
     });
@@ -78,6 +86,7 @@ export function setupEqual() {
       button.setAttribute('aria-pressed', String(selected === value));
     }
     submit.disabled = phase === 'compose' ? !isEquation(tiles) : !tiles.every(Boolean);
+    editor.classList.toggle('equation-ready', phase === 'compose' && !submit.disabled);
     clear.disabled = !tiles.some(Boolean);
   }
 
@@ -108,7 +117,7 @@ export function setupEqual() {
     phaseLabel.textContent = phase === 'compose' ? '내 등식 만들기' : 'AI의 등식 추측하기';
     instruction.textContent = phase === 'compose'
       ? '=를 포함해 모든 칸에 서로 다른 타일을 놓고 등식을 완성하세요.'
-      : 'AI가 만든 등식을 맞혀 보세요. 같은 타일을 여러 번 쓸 수 있어요.';
+      : '같은 타일을 여러 번 쓸 수 있어요.';
     countdown.hidden = true;
     instruction.hidden = false;
     editor.inert = false;
@@ -173,19 +182,20 @@ export function setupEqual() {
     setClock(deadline - (submittedAt ?? now));
   }
 
-  function scoreRow(guess, colors, solved = false) {
+  function scoreRow(guess, colors, solved = false, animated = false) {
     const row = document.createElement('div');
     row.className = 'tiles score-row';
     if (solved) row.classList.add('solved-row');
+    if (animated) row.classList.add('equal-reveal-row');
     row.style.setProperty('--count', length);
     for (const [index, tile] of guess.entries()) {
       const cell = document.createElement('span');
       const color = colors?.[index];
       cell.className = 'tile ' + (color ?? 'filled');
       cell.textContent = tile;
+      cell.style.setProperty('--tile-delay', index * 55 + 'ms');
       if (solved) {
         cell.style.setProperty('--tile-hue', Math.round(index * 285 / (guess.length - 1)));
-        cell.style.setProperty('--tile-delay', index * 55 + 'ms');
       }
       if (color) cell.setAttribute('aria-label', tile + ', ' + labels[color]);
       row.append(cell);
@@ -209,7 +219,8 @@ export function setupEqual() {
 
   function showAiSubmission(colors) {
     byId('ai-submission-title').textContent = round + '라운드 · AI 제출 결과';
-    aiSubmissionTiles.replaceChildren(scoreRow(aiMove, colors));
+    aiSubmissionTiles.replaceChildren(scoreRow(aiMove, colors, false, true));
+    byId('equal-legend').hidden = false;
     aiSubmission.hidden = false;
   }
 
@@ -244,7 +255,7 @@ export function setupEqual() {
     instruction.textContent = '자리 일치 · 나 ' + count(mine) + '/' + length + '칸 · AI ' + count(theirs) + '/' + length + '칸. 3초 후 다음 추측을 시작해요.';
     const label = document.createElement('p');
     label.textContent = '내 추측';
-    byId('result').append(label, scoreRow(playerMove, mine));
+    byId('result').append(label, scoreRow(playerMove, mine, false, true));
     again.hidden = true;
     nextRoundAt = Date.now() + revealTime;
     nextRoundTimer = setTimeout(tick, revealTime);
@@ -383,6 +394,8 @@ export function setupEqual() {
     byId('player-equation-tiles').replaceChildren();
     byId('rounds').replaceChildren();
     byId('history').hidden = true;
+    byId('history').open = false;
+    byId('equal-legend').hidden = true;
     aiSubmission.hidden = true;
     aiSubmissionTiles.replaceChildren();
 

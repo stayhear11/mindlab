@@ -82,20 +82,21 @@
               <button id="again" class="primary" hidden>다시 대결</button>
             </div>
           </div>
-          <section id="ai-submission" class="ai-submission" aria-labelledby="ai-submission-title" hidden>
-            <h2 id="ai-submission-title"></h2>
-            <div id="ai-submission-tiles"></div>
-          </section>
         </div>
         <aside id="equal-sidebar" class="equal-sidebar" hidden>
           <section id="player-equation" aria-labelledby="player-equation-title">
             <h2 id="player-equation-title">내가 제출한 등식</h2>
             <div id="player-equation-tiles"></div>
           </section>
-          <section id="history" class="history" hidden>
-            <div class="history-head"><h2>라운드 기록</h2><div class="legend"><span>자리 일치</span><span>기호 일치</span><span>없음</span></div></div>
-            <div id="rounds"></div>
+          <section id="ai-submission" class="ai-submission" aria-labelledby="ai-submission-title" hidden>
+            <h2 id="ai-submission-title"></h2>
+            <div id="ai-submission-tiles"></div>
           </section>
+          <div id="equal-legend" class="legend" aria-label="채점 표시" hidden><span>✓ 자리 일치</span><span>• 기호 일치</span><span>× 없음</span></div>
+          <details id="history" class="history" hidden>
+            <summary>라운드 기록</summary>
+            <div id="rounds"></div>
+          </details>
         </aside>
         <div id="equal-countdown" class="game-countdown" role="status" aria-atomic="true" hidden>
           <div><strong id="equal-countdown-level"></strong><p id="equal-countdown-value"></p></div>
@@ -180,7 +181,8 @@
         </div>
         <div id="focus" hidden>
           <div class="focus-briefing">
-            <p class="focus-target">표적 <span class="focus-target-symbol" role="img"></span></p>
+            <p class="focus-target"><span class="focus-target-symbol" role="img"></span> 표적</p>
+            <progress class="focus-progress" aria-label="선택한 기호 개수"></progress>
           </div>
           <div class="focus-board" role="group" aria-label="기호 격자"></div>
           <div class="focus-status"><p class="focus-toast" role="status" aria-atomic="true"></p></div>
@@ -215,7 +217,10 @@
           </div>
           <div class="bid-wallet">
             <p>내 남은 칩 <strong class="bid-balance"></strong></p>
-            <div class="bid-chip-grid" aria-hidden="true"></div>
+            <div class="bid-chip-trays" aria-hidden="true">
+              <div class="bid-chip-grid"></div>
+              <div class="bid-stakes"><span>입찰대</span><div class="bid-stake-grid"></div></div>
+            </div>
           </div>
           <div class="bid-cards">
             <div><span class="bid-current-label">이번 카드</span><strong class="bid-current"></strong></div>
