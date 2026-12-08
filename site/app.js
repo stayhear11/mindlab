@@ -239,8 +239,8 @@ async function goBackFromGame() {
   if (!session || dialog.open) return;
   const current = session;
   const {game, screen} = current.entry;
-  const message = game.active() ? '진행 중인 게임이 종료됩니다.' : '게임 목록으로 돌아갑니다.';
-  const confirmed = await popup('뒤로 돌아가겠어요?', message, '돌아가기', '계속 플레이');
+  const confirmed = !game.active() || await popup('뒤로 돌아가겠어요?',
+    '진행 중인 게임이 종료됩니다.', '돌아가기', '계속 플레이');
   const atGameEntry = history.state?.[backKey]?.game === current.entry.english;
   if (!confirmed) {
     if (!atGameEntry) history.forward();

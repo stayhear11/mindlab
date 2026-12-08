@@ -16,7 +16,6 @@ export function setupBid(screen) {
   const bidChips = [...reveal.querySelectorAll('.bid-reveal-chips')];
   const scoreSides = [query('.bid-score-player'), query('.bid-score-ai')];
   const feedback = query('.duel-feedback');
-  const next = query('.bid-next');
   const replay = query('.duel-replay');
   const record = query('.bid-record');
   const balance = query('.bid-balance');
@@ -135,7 +134,6 @@ export function setupBid(screen) {
     amount.value = 0;
     amount.disabled = chips[0] === 0;
     updateAmount();
-    next.hidden = true;
     feedback.hidden = true;
     controls.hidden = false;
     clock.start(roundSeconds * 1000, () => resolve(0, true));
@@ -188,15 +186,19 @@ export function setupBid(screen) {
     row.cells[2].textContent = player + '개';
     row.cells[3].textContent = committed + '개';
     row.cells[4].textContent = winner > 0 ? '나' : winner < 0 ? 'AI' : '무승부';
-    next.hidden = false;
-    next.textContent = history.length === order.length ? '결과 보기' : '다음 입찰';
-    next.focus({ preventScroll: true });
+    clock.start(3000, () => {
+      if (history.length === order.length) finish();
+      else {
+        round();
+        query('.bid-submit').focus({ preventScroll: true });
+      }
+    }, false);
   }
 
   function finish() {
     phase = 'finished';
     clearReveal();
-    cards.hidden = next.hidden = true;
+    cards.hidden = true;
     replay.hidden = false;
     const direction = Math.sign(scores[0] - scores[1]);
     title.textContent = direction > 0 ? '승리' : direction < 0 ? '패배' : '무승부';
@@ -221,15 +223,6 @@ export function setupBid(screen) {
     clock.update();
     resolve(+amount.value);
   });
-  next.addEventListener('click', () => {
-    if (phase !== 'reveal') return;
-    if (history.length === order.length) finish();
-    else {
-      round();
-      query('.bid-submit').focus({ preventScroll: true });
-    }
-  });
-
   return {
     start(difficulty) {
       level = difficulty;
