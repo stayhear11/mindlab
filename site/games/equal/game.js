@@ -11,7 +11,7 @@ const revealTime = 3_000;
 const labels = { correct: '자리 일치', present: '기호 일치', absent: '없음' };
 const symbolNames = { '+': '더하기', '×': '곱하기', '÷': '나누기', '-': '빼기', '^': '거듭제곱', '=': '등호' };
 
-export function setupEqual() {
+export function setupEqual(onOpeningChange) {
   const byId = id => document.getElementById(id);
   const board = byId('board');
   const palette = byId('palette');
@@ -104,7 +104,9 @@ export function setupEqual() {
 
   function startPhase(which) {
     clearTimeout(nextRoundTimer);
+    const wasOpening = phase === 'opening';
     phase = which;
+    if (wasOpening) onOpeningChange?.();
     roundTime = which === 'compose' ? composeTime : settings[level].guessTime;
     if (which === 'guess') resetBoard();
     playerMove = null;
@@ -402,6 +404,7 @@ export function setupEqual() {
     clearInterval(timer);
     clearTimeout(nextRoundTimer);
     phase = 'opening';
+    onOpeningChange?.();
     openingRemaining = countdownTime;
     openingEnd = null;
     byId('round').textContent = level + ' · ' + length + '칸 · 준비';
@@ -434,6 +437,7 @@ export function setupEqual() {
       clearTimeout(nextRoundTimer);
       phase = 'idle';
     },
+    isOpening() { return phase === 'opening'; },
     active() { return phase !== 'idle' && phase !== 'finished'; },
   };
 }
