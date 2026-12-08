@@ -183,7 +183,16 @@
           </div>
         </div>
         <div id="bid" hidden>
-          <p class="duel-score"></p>
+          <div class="bid-scoreboard" aria-label="현재 점수">
+            <div class="bid-score-side bid-score-player">
+              <span>나</span>
+              <strong><span class="bid-player-points"></span><small>점</small></strong>
+            </div>
+            <div class="bid-score-side bid-score-ai">
+              <span>AI <small class="bid-ai-chips"></small></span>
+              <strong><span class="bid-ai-points"></span><small>점</small></strong>
+            </div>
+          </div>
           <div class="bid-wallet">
             <p>내 남은 칩 <strong class="bid-balance"></strong></p>
             <div class="bid-chip-grid" aria-hidden="true"></div>
@@ -204,7 +213,11 @@
           <p class="duel-feedback" role="status" hidden></p>
           <button class="primary bid-next" type="button" hidden>다음 입찰</button>
           <button class="primary duel-replay" type="button" hidden>다시 대결</button>
-          <details hidden><summary>입찰 기록</summary><ol class="bid-record"></ol></details>
+          <table class="bid-history">
+            <caption>입찰 기록</caption>
+            <thead><tr><th scope="col">판</th><th scope="col">카드</th><th scope="col">나</th><th scope="col">AI</th><th scope="col">획득</th></tr></thead>
+            <tbody class="bid-record"></tbody>
+          </table>
         </div>
         <div id="territory" hidden>
           <div class="territory-board" role="group" aria-label="9행 9열 게임판"></div>
