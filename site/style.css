@@ -83,15 +83,16 @@ body:not(.in-game) { background: #14121d; color: #f8f4ff; }
   border: 1px solid #9b6d9d;
   border-radius: 23px;
   color: #fff4ff;
-  background: radial-gradient(ellipse at 82% 40%, #7b4278, transparent 66%), #3d224b;
+  background: radial-gradient(ellipse at 85% 45%, #613860, transparent 68%), #3d224b;
 }
 .hero h1 { font-size: clamp(1.6rem, 4.5vw, 2.35rem); line-height: 1; letter-spacing: -.07em; }
 .hero p { margin: 5px 0 0; color: #f1e3f5; font-size: .86rem; line-height: 1.3; word-break: keep-all; }
 .hero .hero-label { margin: 0 0 4px; color: #ffe2a6; font-size: .72rem; font-weight: 800; }
 #featured-game {
+  min-width: 78px;
   min-height: 42px;
   margin-top: 7px;
-  padding: 6px 11px;
+  padding: 6px 18px;
   border: 0;
   border-radius: 9px;
   color: #2c1b2a;
@@ -100,20 +101,10 @@ body:not(.in-game) { background: #14121d; color: #f8f4ff; }
   font-weight: 850;
 }
 .hero-art {
-  position: relative;
-  isolation: isolate;
   display: grid;
   place-items: center;
-  width: min(100%, 174px);
-  aspect-ratio: 1.28;
+  width: min(100%, 190px);
   justify-self: center;
-}
-.hero-art::before {
-  content: '';
-  position: absolute;
-  inset: -16%;
-  z-index: -1;
-  background: repeating-radial-gradient(circle, transparent 0 18px, #ffc5e332 19px 20px, transparent 21px 26px);
 }
 
 .catalog { margin-top: 20px; }

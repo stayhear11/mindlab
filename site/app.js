@@ -78,6 +78,7 @@ const shortRoundHelp = difficulties.map(level => level + ' ' + shortPuzzleRounds
 const games = [
   {
     name: '이퀄', english: 'Equal', icon: '=', description: '숫자와 연산기호를 배치해 등식 완성', color: 'violet',
+    featuredDescription: '색 단서로 AI의 등식을 먼저 맞히세요.',
     intro: ['숨겨진 등식을 먼저 맞혀요', '서로 다른 숫자와 연산 기호를 배치해 양쪽 값이 같은 내 등식을 만드세요.', '내 등식을 만드는 데 120초, AI 등식 추측마다 60초가 주어져요. 초록은 자리까지 일치, 노랑은 기호만 일치, 빨강은 없는 기호예요.'],
     screen: equalScreen, game: setupEqual(syncGameHelp), orientation: 'landscape', versus: true,
     help: [
@@ -89,6 +90,7 @@ const games = [
   },
   {
     name: '리콜', english: 'Recall', icon: '◉', description: '잠깐 빛난 칸의 위치 기억하기', color: 'yellow',
+    featuredDescription: '잠깐 빛난 칸을 기억해 모두 고르세요.',
     intro: ['빛이 꺼져도 자리는 기억해요', '격자에서 잠깐 빛나는 칸의 위치를 기억하세요. 불이 꺼지면 10초 안에 같은 칸을 순서에 상관없이 고르세요.', '확인을 누르거나 시간이 다 되면 선택한 칸을 채점해요. 빛난 칸을 모두 맞히면 1점을 얻습니다.'],
     screen: soloScreen, game: setupRecall(solo), orientation: 'portrait',
     help: [
@@ -99,6 +101,7 @@ const games = [
   },
   {
     name: '시퀀스', english: 'Sequence', icon: '⋯', description: '숫자 배열의 규칙을 찾아 다음 수 고르기', color: 'blue',
+    featuredDescription: '배열의 규칙을 찾아 다음 수를 고르세요.',
     intro: ['다음 숫자에는 이유가 있어요', '왼쪽부터 배열된 숫자들의 규칙을 찾아 물음표에 들어갈 수를 보기에서 고르세요.', '예를 들어 2, 5, 8 다음에는 11이 와요. 답을 고르면 규칙을 확인할 수 있고, 문제마다 30초씩 총 10문제를 풉니다.'],
     screen: soloScreen, game: setupSequence(solo), orientation: 'landscape',
     help: [
@@ -108,6 +111,7 @@ const games = [
   },
   {
     name: '디덕션', english: 'Deduction', icon: '◇', description: '단서를 읽고 사람들의 순서 추리하기', color: 'pink',
+    featuredDescription: '단서를 읽고 사람들을 순서대로 배치하세요.',
     intro: ['단서를 이어 순서를 밝혀요', '단서를 모두 만족하도록 사람들을 맨 앞부터 차례대로 배치하세요. ‘민아가 준호보다 앞’이면 두 사람 사이에 다른 사람이 있어도 돼요.', '이름을 누르면 첫 빈칸에 들어가고, 카드를 끌어서 원하는 칸에 놓거나 자리를 바꿀 수 있어요. 45초 안에 배치하고 확인을 누르세요.'],
     screen: soloScreen, game: setupDeduction(solo), orientation: 'portrait',
     help: [
@@ -119,6 +123,7 @@ const games = [
   },
   {
     name: '미러', english: 'Mirror', icon: '◐', description: '뒤집거나 돌린 도형 찾기', color: 'mint',
+    featuredDescription: '뒤집거나 돌린 도형과 같은 모양을 고르세요.',
     intro: ['뒤집고 돌린 모습을 그려봐요', '왼쪽 도형을 가운데 지시대로 뒤집거나 돌린 뒤, 오른쪽에서 결과와 같은 도형을 고르세요.', '좌우 반전은 왼쪽과 오른쪽을 바꿔요. 난이도가 올라가면 회전도 나오며, 한 문제에 15초씩 총 10문제를 풉니다.'],
     screen: soloScreen, game: setupMirror(solo), orientation: 'landscape',
     help: [
@@ -130,6 +135,7 @@ const games = [
   },
   {
     name: '포커스', english: 'Focus', icon: '⊙', description: '비슷한 기호 사이에서 표적 찾기', color: 'peach',
+    featuredDescription: '같은 기호를 모두 찾아 완주 기록을 줄이세요.',
     intro: ['같은 기호를 찾아 기록을 줄여요', '표적과 모양, 방향, 채움, 내부 표시가 모두 같은 기호를 골라 제출하세요.', '틀리면 같은 판에서 다시 고르고, 맞히면 다음 라운드로 넘어가요. 마지막 라운드까지 걸린 시간이 기록됩니다.'],
     screen: soloScreen, game: setupFocus(solo), orientation: 'portrait',
     help: [
@@ -140,6 +146,7 @@ const games = [
   },
   {
     name: '메이즈', english: 'Maze', icon: '⊞', description: '출구까지 최단 경로 찾기', color: 'blue',
+    featuredDescription: '말을 움직여 가장 짧은 길로 깃발에 닿으세요.',
     intro: ['깃발까지 가장 짧게 가요', '왼쪽 위에서 출발해 옆 칸을 누르거나 말을 끌어 통로를 따라 깃발까지 가세요.', '최단 경로로 도착하면 1점이에요. 미로 6개를 각각 60초 안에 풀어 보세요. 출발점으로 돌아가도 남은 시간은 그대로예요.'],
     screen: soloScreen, game: setupMaze(solo), orientation: 'landscape',
     help: [
@@ -150,6 +157,7 @@ const games = [
   },
   {
     name: '비드', english: 'Bid', icon: '◆', description: '칩을 나눠 써서 승점 카드 가져오기', color: 'yellow',
+    featuredDescription: '칩을 걸어 AI보다 많은 승점을 모으세요.',
     intro: ['어느 카드에 칩을 걸까요?', '나와 AI는 칩 30개씩으로 시작해요. 이번 카드와 다음 카드의 승점을 보고 15초 안에 걸 칩 수를 정하세요.', '더 많이 낸 쪽이 승점을 얻고, 동률이면 카드를 버려요. 두 쪽 모두 낸 칩을 잃고, 7라운드 뒤 승점이 높은 쪽이 이깁니다.'],
     screen: soloScreen, game: setupBid(solo), orientation: 'portrait', versus: true,
     help: [
@@ -160,6 +168,7 @@ const games = [
   },
   {
     name: '땅따먹기', english: 'Territory', icon: '▦', description: '타일로 길목을 막고 더 많은 땅 차지하기', color: 'mint',
+    featuredDescription: '타일을 이어 붙여 AI보다 넓은 땅을 차지하세요.',
     intro: ['길목을 선점하고 땅을 넓혀요', '공용 타일을 고르고 돌려서 내 땅과 한 변 이상 맞닿는 곳에 놓으세요. 이미 놓인 타일과 겹칠 수 없어요.', '내 차례에는 25초가 주어져요. 보드가 가득 차거나 두 쪽이 연달아 패스했을 때 더 많은 칸을 차지한 쪽이 이깁니다.'],
     screen: soloScreen, game: setupTerritory(solo), orientation: 'landscape', versus: true,
     help: [
@@ -263,11 +272,11 @@ function pickFeaturedGame() {
   }
   const candidates = games.filter(entry => entry.game && entry.english !== previous);
   featuredEntry = candidates[Math.floor(Math.random() * candidates.length)];
-  const { english, name, intro, color, versus } = featuredEntry;
+  const { english, name, featuredDescription, color, versus } = featuredEntry;
   try { localStorage.setItem(featuredKey, english); } catch { /* The card works without storage. */ }
   hero.querySelector('.hero-label').textContent = versus ? 'AI 대결' : '혼자 풀기';
   select('featured-title').textContent = name;
-  hero.querySelector('.hero-description').textContent = intro[0];
+  hero.querySelector('.hero-description').textContent = featuredDescription;
   featuredArt.innerHTML = catalogArt(english);
   featuredArt.className = 'game-icon catalog-art ' + color;
   hero.hidden = false;
