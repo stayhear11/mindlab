@@ -15,15 +15,29 @@ export function setupBid(screen) {
   const replay = query('.duel-replay');
   const record = query('.bid-record');
   const balance = query('.bid-balance');
+  const playerPoints = query('.bid-player-points');
+  const aiPoints = query('.bid-ai-points');
+  const aiChips = query('.bid-ai-chips');
   const chipGrid = query('.bid-chip-grid');
   const chipSlots = Array.from({ length: initialChips }, () => document.createElement('span'));
   chipGrid.append(...chipSlots);
   let level, order, history, chips, scores, committed, phase = 'idle';
 
   function updateScores() {
-    query('.duel-score').textContent = `나 ${scores[0]}점   |   AI ${scores[1]}점 · 칩 ${chips[1]}개`;
+    playerPoints.textContent = scores[0];
+    aiPoints.textContent = scores[1];
+    aiChips.textContent = `칩 ${chips[1]}개`;
     balance.textContent = chips[0] + '개';
     chipSlots.forEach((slot, index) => slot.classList.toggle('has-chip', index < chips[0]));
+  }
+
+  function resetRecord() {
+    record.replaceChildren();
+    for (let i = 1; i <= deck.length; i++) {
+      const row = record.insertRow();
+      row.innerHTML = `<th scope="row">${i}</th><td>–</td><td>–</td><td>–</td><td>–</td>`;
+      row.className = 'bid-pending';
+    }
   }
 
   function updateAmount() {
@@ -47,6 +61,7 @@ export function setupBid(screen) {
     });
     phase = 'bidding';
     title.textContent = `입찰 ${index + 1} / ${order.length}`;
+    record.rows[index].setAttribute('aria-current', 'step');
     query('.bid-current').textContent = value + '점';
     const lastRound = upcoming === undefined;
     query('.bid-current-label').textContent = lastRound ? '마지막 카드' : '이번 카드';
@@ -78,10 +93,13 @@ export function setupBid(screen) {
     const result = winner > 0 ? `내가 ${value}점을 가져왔어요.` :
       winner < 0 ? `AI가 ${value}점을 가져갔어요.` : '같은 입찰액이라 카드를 버렸어요.';
     feedback.textContent = `${expired ? '시간 초과 · ' : ''}나 ${player}개 · AI ${committed}개. ${result}`;
-    const item = document.createElement('li');
-    item.textContent = `${history.length}판 · ${value}점 · 나 ${player}개 / AI ${committed}개`;
-    record.append(item);
-    query('details').hidden = false;
+    const row = record.rows[history.length - 1];
+    row.className = winner > 0 ? 'bid-player-win' : winner < 0 ? 'bid-ai-win' : '';
+    row.removeAttribute('aria-current');
+    row.cells[1].textContent = value + '점';
+    row.cells[2].textContent = player + '개';
+    row.cells[3].textContent = committed + '개';
+    row.cells[4].textContent = winner > 0 ? '나' : winner < 0 ? 'AI' : '무승부';
     next.hidden = false;
     next.textContent = history.length === order.length ? '결과 보기' : '다음 입찰';
     next.focus({ preventScroll: true });
@@ -130,9 +148,8 @@ export function setupBid(screen) {
       history = [];
       chips = [initialChips, initialChips];
       scores = [0, 0];
-      record.replaceChildren();
-      query('details').open = false;
-      query('details').hidden = replay.hidden = true;
+      resetRecord();
+      replay.hidden = true;
       root.hidden = cards.hidden = false;
       updateScores();
       round();
