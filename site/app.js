@@ -77,6 +77,7 @@ const shortRoundHelp = difficulties.map(level => level + ' ' + shortPuzzleRounds
 const games = [
   {
     name: '이퀄', english: 'Equal', icon: '=', description: '숫자와 연산기호를 배치해 등식 완성', color: 'violet',
+    intro: ['숨겨진 등식을 먼저 맞혀요', '숫자와 연산 기호로 등식을 만들고, 색으로 표시되는 단서를 모아 AI의 등식을 찾아보세요.'],
     screen: equalScreen, game: setupEqual(), orientation: 'landscape', versus: true,
     help: [
       '1. 모든 칸을 채워 좌변과 우변이 같은 등식을 만드세요. 처음에는 같은 타일을 두 번 쓸 수 없고 =가 꼭 필요합니다. ^는 거듭제곱입니다.',
@@ -87,6 +88,7 @@ const games = [
   },
   {
     name: '리콜', english: 'Recall', icon: '◉', description: '잠깐 빛난 칸의 위치 기억하기', color: 'yellow',
+    intro: ['빛이 꺼져도 자리는 기억해요', '잠깐 빛난 칸을 눈에 담으세요. 불이 꺼지면 기억나는 자리를 모두 골라요.'],
     screen: soloScreen, game: setupRecall(solo), orientation: 'portrait',
     help: [
       '빛나는 칸의 위치를 기억하세요. 불이 꺼지면 같은 위치를 순서에 상관없이 선택하세요.',
@@ -96,6 +98,7 @@ const games = [
   },
   {
     name: '시퀀스', english: 'Sequence', icon: '⋯', description: '숫자 배열의 규칙을 찾아 다음 수 고르기', color: 'blue',
+    intro: ['다음 숫자에는 이유가 있어요', '앞의 숫자들이 어떤 규칙을 따르는지 살펴보고, 빈칸에 올 숫자를 고르세요.'],
     screen: soloScreen, game: setupSequence(solo), orientation: 'landscape',
     help: [
       '왼쪽부터 수를 보고 물음표에 들어갈 다음 수를 고르세요. Hard는 보기가 6개입니다.',
@@ -104,6 +107,7 @@ const games = [
   },
   {
     name: '디덕션', english: 'Deduction', icon: '◇', description: '단서를 읽고 사람들의 순서 추리하기', color: 'pink',
+    intro: ['단서를 이어 순서를 밝혀요', '누가 앞에 서고 누가 뒤에 서는지 단서를 맞춰, 사람들을 올바른 순서로 배치하세요.'],
     screen: soloScreen, game: setupDeduction(solo), orientation: 'portrait',
     help: [
       '단서를 읽고 사람들을 맨 앞부터 차례대로 배치하세요. 이름을 누르면 첫 빈칸에 들어갑니다.',
@@ -113,6 +117,7 @@ const games = [
   },
   {
     name: '미러', english: 'Mirror', icon: '◐', description: '뒤집거나 돌린 도형 찾기', color: 'mint',
+    intro: ['뒤집고 돌린 모습을 그려봐요', '화살표의 방향에 맞춰 도형을 머릿속으로 뒤집거나 돌리고, 같은 모양을 고르세요.'],
     screen: soloScreen, game: setupMirror(solo), orientation: 'landscape',
     help: [
       '왼쪽 원래 도형을 가운데 지시대로 뒤집거나 돌린 뒤, 오른쪽에서 결과를 고르세요.',
@@ -123,6 +128,7 @@ const games = [
   },
   {
     name: '포커스', english: 'Focus', icon: '⊙', description: '비슷한 기호 사이에서 표적 찾기', color: 'peach',
+    intro: ['같은 기호를 찾아 기록을 줄여요', '닮은 기호들 사이에서 표적과 같은 기호를 모두 찾으세요. 마지막 라운드까지 걸린 시간이 기록이 돼요.'],
     screen: soloScreen, game: setupFocus(solo), orientation: 'portrait',
     help: [
       '표적과 모양, 방향, 채움, 내부 표시가 같은 기호를 모두 고르고 제출하세요.',
@@ -132,6 +138,7 @@ const games = [
   },
   {
     name: '메이즈', english: 'Maze', icon: '⊞', description: '출구까지 최단 경로 찾기', color: 'blue',
+    intro: ['깃발까지 가장 짧게 가요', '통로를 따라 말을 움직이고, 가장 적은 걸음으로 출구의 깃발에 닿아 보세요.'],
     screen: soloScreen, game: setupMaze(solo), orientation: 'landscape',
     help: [
       '왼쪽 위에서 깃발까지 이동하세요. 옆 타일을 누르거나 말을 끌어 열린 통로를 따라 이동하세요.',
@@ -141,6 +148,7 @@ const games = [
   },
   {
     name: '비드', english: 'Bid', icon: '◆', description: '칩을 나눠 써서 승점 카드 가져오기', color: 'yellow',
+    intro: ['어느 카드에 칩을 걸까요?', '이번 카드와 다음 카드의 점수를 보고 칩을 나눠 쓰세요. 7라운드 뒤 AI보다 승점이 높으면 이겨요.'],
     screen: soloScreen, game: setupBid(solo), orientation: 'portrait', versus: true,
     help: [
       '나와 AI는 칩 30개씩으로 시작해요. 이번 점수와 다음 점수를 보고 15초 안에 입찰하세요.',
@@ -150,6 +158,7 @@ const games = [
   },
   {
     name: '땅따먹기', english: 'Territory', icon: '▦', description: '타일로 길목을 막고 더 많은 땅 차지하기', color: 'mint',
+    intro: ['길목을 선점하고 땅을 넓혀요', '공용 타일을 돌려 내 땅에 이어 붙이세요. 마지막에 AI보다 더 많은 칸을 차지하면 이겨요.'],
     screen: soloScreen, game: setupTerritory(solo), orientation: 'landscape', versus: true,
     help: [
       '공용 타일 3개 중 하나를 골라 내 땅과 한 변이 닿게 놓으세요. 다른 타일과 겹칠 수 없어요.',
@@ -177,6 +186,9 @@ function openGame(entry, opener, { fromHistory = false } = {}) {
     }, '', '#game=' + entry.english.toLowerCase());
   }
   const {screen, game, orientation} = entry;
+  const [introTitle, introCopy] = entry.intro;
+  screen.startScreen.querySelector('.game-intro-title').textContent = introTitle;
+  screen.startScreen.querySelector('.game-intro-copy').textContent = introCopy;
   const current = {entry, opener, started: false, ready: false};
   session = current;
   if (screen === soloScreen) {

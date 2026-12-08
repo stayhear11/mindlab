@@ -212,7 +212,46 @@ footer { display: flex; align-items: center; justify-content: space-between; mar
   inset: 0;
   display: grid;
   place-items: center;
+  padding: max(64px, calc(env(safe-area-inset-top) + 56px)) 18px max(16px, env(safe-area-inset-bottom));
   pointer-events: none;
+}
+.game-start-content {
+  width: min(100%, 440px);
+  display: grid;
+  gap: clamp(10px, 3vmin, 16px);
+}
+.game-intro {
+  --intro-ink: var(--puzzle-ink, #47258f);
+  --intro-soft: var(--puzzle-soft, #f0ebfc);
+  padding: clamp(14px, 5vmin, 26px);
+  border: 1px solid var(--puzzle-edge, #ddd2f3);
+  border-radius: 20px;
+  background: linear-gradient(155deg, var(--intro-soft), var(--panel));
+}
+.game-intro::before {
+  content: '';
+  display: block;
+  width: 28px;
+  height: 3px;
+  margin-bottom: 9px;
+  border-radius: 2px;
+  background: var(--intro-ink);
+}
+.game-intro-title {
+  color: var(--intro-ink);
+  font-size: clamp(1.16rem, 4.8vmin, 1.55rem);
+  line-height: 1.27;
+  letter-spacing: -.04em;
+  overflow-wrap: break-word;
+  word-break: keep-all;
+}
+.game-intro-copy {
+  margin-top: 7px;
+  color: var(--ink);
+  font-size: clamp(.85rem, 3.6vmin, .98rem);
+  line-height: 1.58;
+  overflow-wrap: break-word;
+  word-break: keep-all;
 }
 .game-start-screen .primary {
   min-width: 0;
@@ -222,7 +261,7 @@ footer { display: flex; align-items: center; justify-content: space-between; mar
 .difficulty-picker {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  width: min(420px, calc(100vw - 36px));
+  width: 100%;
   gap: 8px;
 }
 .difficulty-picker button:first-child { background: #17624e; }
