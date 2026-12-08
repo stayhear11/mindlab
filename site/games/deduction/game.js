@@ -21,7 +21,41 @@ export function setupDeduction(screen) {
   const choices = root.querySelector('.deduction-choices');
   const submit = root.querySelector('.deduction-submit');
   const feedback = root.querySelector('.puzzle-feedback');
-  let question, order;
+  const prevClue = root.querySelector('.deduction-prev-clue');
+  const nextClue = root.querySelector('.deduction-next-clue');
+  const clueCount = root.querySelector('.deduction-clue-count');
+  let question, order, clueIndex;
+
+  function showClue(index) {
+    clueIndex = index;
+    [...clueList.children].forEach((item, i) => item.classList.toggle('active-clue', i === index));
+    clueCount.value = (index + 1) + ' / ' + clueList.children.length;
+    prevClue.disabled = index === 0;
+    nextClue.disabled = index === clueList.children.length - 1;
+  }
+  prevClue.addEventListener('click', () => showClue(clueIndex - 1));
+  nextClue.addEventListener('click', () => showClue(clueIndex + 1));
+
+  function changeOrder(change, incoming) {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      change();
+      renderOrder();
+      return;
+    }
+    const start = new Map([...slots.children, incoming].filter(Boolean)
+      .filter(button => button.dataset.person).map(button => [button.dataset.person, button.getBoundingClientRect()]));
+    change();
+    renderOrder();
+    for (const button of slots.children) {
+      const from = start.get(button.dataset.person);
+      if (!from) continue;
+      const to = button.getBoundingClientRect();
+      if (from.x === to.x && from.y === to.y) continue;
+      button.getAnimations().forEach(animation => animation.cancel());
+      button.animate?.([{ transform: `translate(${from.x - to.x}px, ${from.y - to.y}px)` },
+        { transform: 'none' }], { duration: 220, easing: 'ease-out' });
+    }
+  }
 
   function renderOrder() {
     for (const [index, button] of [...slots.children].entries()) {
@@ -50,11 +84,19 @@ export function setupDeduction(screen) {
       question = makeQuestion(index, level);
       order = [];
       title.textContent = '단서에 맞게 줄을 세우세요';
+      const names = new RegExp('(' + question.options.join('|') + ')', 'g');
       clueList.replaceChildren(...question.clues.map(clue => {
         const item = document.createElement('li');
-        item.textContent = clue.text;
+        item.append(...clue.text.split(names).map(part => {
+          if (!question.options.includes(part)) return part;
+          const label = document.createElement('strong');
+          label.textContent = part;
+          label.style.setProperty('--portrait-hue', portraitColors[part]);
+          return label;
+        }));
         return item;
       }));
+      showClue(0);
       slots.style.setProperty('--people', question.options.length);
       choices.style.setProperty('--people', question.options.length);
       slots.replaceChildren(...question.options.map((_, index) => {
@@ -80,16 +122,15 @@ export function setupDeduction(screen) {
   choices.addEventListener('click', event => {
     const button = event.target.closest('button');
     if (!button || button.disabled || !run.acceptingInput()) return;
-    order.push(button.dataset.person);
-    renderOrder();
+    changeOrder(() => order.push(button.dataset.person), button);
     const focus = [...choices.children].find(choice => !choice.disabled) ?? submit;
     if (document.activeElement !== focus) focus.focus({ preventScroll: true });
   });
   slots.addEventListener('click', event => {
     const button = event.target.closest('button');
     if (!button || button.disabled || !run.acceptingInput()) return;
-    const [person] = order.splice(Number(button.dataset.index), 1);
-    renderOrder();
+    const person = button.dataset.person;
+    changeOrder(() => order.splice(Number(button.dataset.index), 1));
     [...choices.children].find(choice => choice.dataset.person === person).focus({ preventScroll: true });
   });
   function grade(expired) {

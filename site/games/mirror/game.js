@@ -24,6 +24,8 @@ export function setupMirror(screen) {
   const label = root.querySelector('.mirror-move-label');
   const choices = root.querySelector('.mirror-choices');
   const feedback = root.querySelector('.puzzle-feedback');
+  const caption = root.querySelector('.mirror-original figcaption');
+  let transform;
   let question;
 
   const run = createPuzzleRun(screen, root, {
@@ -33,11 +35,13 @@ export function setupMirror(screen) {
     render(index, title, level) {
       question = makeQuestion(index, level);
       const { size, move, options } = question;
+      transform?.cancel();
+      caption.textContent = '원래 도형';
       title.textContent = move.title;
       renderShape(source, question.source, size);
       source.parentElement.setAttribute('aria-label', '원래 도형. 색칠된 칸 ' + describe(question.source, size));
       icon.textContent = move.icon;
-      label.textContent = move.label;
+      label.textContent = move.motion.length > 1 ? '① 90° 회전 → ② 좌우 반전' : move.label;
       choices.replaceChildren(...options.map((cells, index) => {
         const button = document.createElement('button');
         const grid = document.createElement('span');
@@ -66,6 +70,15 @@ export function setupMirror(screen) {
     feedback.textContent = (choice === null ? '시간 초과. 정답 도형을 표시했어요. ' : correct ? '정답! ' : '정답 도형을 표시했어요. ')
       + question.move.clue;
     feedback.hidden = false;
+    const answer = question.options[question.answerIndex];
+    caption.textContent = '변환한 도형';
+    source.parentElement.setAttribute('aria-label', '변환한 도형. 색칠된 칸 ' + describe(answer, question.size));
+    if (source.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      transform = source.animate(['none', ...question.move.motion].map(value => ({ transform: value })),
+        { duration: 330 * question.move.motion.length, easing: 'ease-in-out', fill: 'forwards' });
+    } else {
+      renderShape(source, answer, question.size);
+    }
     run.complete(correct);
   }
 

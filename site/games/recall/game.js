@@ -16,11 +16,19 @@ export function setupRecall(screen) {
   const confirm = root.querySelector('.recall-confirm');
   const next = root.querySelector('.puzzle-next');
   const score = createScoreboard(screen, 'recall', shortPuzzleRounds);
+  const stages = [...root.querySelector('.recall-stages').children];
   let phase = 'idle';
   let playable = false;
   let level, roundCount;
   let round, required, remaining, previewStarted, timer;
   let targets, selected;
+
+  function showStage(current) {
+    stages.forEach((stage, index) => {
+      if (index === current) stage.setAttribute('aria-current', 'step');
+      else stage.removeAttribute('aria-current');
+    });
+  }
 
   function renderSelection() {
     for (const [index, tile] of [...board.children].entries()) {
@@ -43,6 +51,7 @@ export function setupRecall(screen) {
       return;
     }
     phase = 'select';
+    showStage(1);
     title.textContent = '같은 위치를 고르세요';
     for (const tile of board.children) {
       tile.classList.remove('lit');
@@ -65,6 +74,7 @@ export function setupRecall(screen) {
     selected = new Set();
     required = count;
     phase = 'preview';
+    showStage(0);
     remaining = duration;
     previewStarted = null;
     score.showRound(round + 1);
@@ -99,6 +109,7 @@ export function setupRecall(screen) {
   confirm.addEventListener('click', () => {
     if (phase !== 'select' || !playable || selected.size !== required) return;
     phase = 'feedback';
+    showStage(2);
     let hits = 0;
     for (const [index, tile] of [...board.children].entries()) {
       const chose = selected.has(index);
@@ -118,6 +129,7 @@ export function setupRecall(screen) {
         tile.textContent = '×';
         tile.setAttribute('aria-label', tile.dataset.label + ', 잘못 고른 칸');
       }
+      if (chose || target) tile.style.setProperty('--recall-delay', Math.min(index, 18) * 13 + 'ms');
     }
     if (hits === required) score.award();
     title.textContent = hits === required ? '모두 기억했어요' : required + '칸 중 ' + hits + '칸 정답';

@@ -28,11 +28,11 @@ const families = {
     },
     () => {
       const first = randomInt(2, 7);
-      return { values: list(6, i => first * 2 ** i), hint: '앞의 수에 2를 곱해요.', traps: [first * 16 + 2] };
+      return { values: list(6, i => first * 2 ** i), operation: '×2', hint: '앞의 수에 2를 곱해요.', traps: [first * 16 + 2] };
     },
     () => {
       const last = randomInt(2, 8);
-      return { values: list(6, i => last * 2 ** (5 - i)), hint: '앞의 수를 2로 나눠요.', traps: [2 * last - 2] };
+      return { values: list(6, i => last * 2 ** (5 - i)), operation: '÷2', hint: '앞의 수를 2로 나눠요.', traps: [2 * last - 2] };
     },
     () => {
       const start = randomInt(2, 8);
@@ -58,7 +58,7 @@ const families = {
     },
     () => {
       const left = randomInt(3, 14), right = randomInt(38, 49), up = randomInt(2, 6), down = randomInt(3, 8);
-      return { values: interleave(list(4, i => left + i * up), list(4, i => right - i * down)),
+      return { lanes: true, values: interleave(list(4, i => left + i * up), list(4, i => right - i * down)),
         hint: '홀수 번째 칸은 ' + up + '씩 늘고 짝수 번째 칸은 ' + down + '씩 줄어요.' };
     },
     () => {
@@ -98,7 +98,7 @@ const families = {
       const odd = list(5, i => first + i * stride);
       const evenSteps = list(4, i => stride + i * growth);
       const even = accumulate(second, evenSteps);
-      return { values: interleave(odd, even), hint: '홀수 번째와 짝수 번째 칸을 따로 보세요. 홀수 쪽은 ' + stride
+      return { lanes: true, values: interleave(odd, even), hint: '홀수 번째와 짝수 번째 칸을 따로 보세요. 홀수 쪽은 ' + stride
         + '씩 늘어요. 짝수 쪽의 증가폭은 ' + stride + '부터 ' + growth + '씩 커져서, 다음 짝수 번째 칸에는 ' + evenSteps.at(-1) + '을 더해요.',
         traps: [even.at(-2) + stride, even.at(-2) + evenSteps.at(-2)] };
     },
@@ -106,7 +106,7 @@ const families = {
       const start = randomInt(4, 13), step = randomInt(2, 5), offset = randomInt(2, 4);
       const first = list(4, i => start + i * step);
       const second = first.map((value, i) => 2 * value + offset + i);
-      return { values: interleave(first, second), hint: '두 칸씩 묶으세요. 각 묶음의 첫 수는 ' + step
+      return { pairs: true, values: interleave(first, second), hint: '두 칸씩 묶으세요. 각 묶음의 첫 수는 ' + step
         + '씩 늘어요. 둘째 수는 첫 수의 두 배에 ' + offset + '부터 1씩 늘어나는 수를 더해 만들어요.',
         traps: [first.at(-1) * 2 + offset, first.at(-1) * 2 + offset + 2] };
     }
@@ -117,7 +117,7 @@ export const questionCount = 10;
 
 export function makeQuestion(index, level = 'Normal') {
   const pool = families[level];
-  const {values, hint, traps = []} = pool[index % pool.length]();
+  const {values, hint, traps = [], lanes, pairs, operation} = pool[index % pool.length]();
   const answer = values.at(-1);
   const terms = values.slice(0, -1);
   const last = terms.at(-1), previous = terms.at(-2);
@@ -126,5 +126,9 @@ export function makeQuestion(index, level = 'Normal') {
     answer - 1, answer + 1, answer - 2, answer + 2, answer - 3, answer + 3];
   const optionCount = level === 'Hard' ? 6 : 4;
   const options = shuffle([...new Set([answer, ...guesses])].slice(0, optionCount));
-  return { terms, explanation: hint, options, answer };
+  const diagram = lanes ? ['홀수 자리', '짝수 자리'].map((label, parity) =>
+    label + '  ' + values.filter((_, i) => i % 2 === parity).join(' → '))
+    : pairs ? values.filter((_, i) => i % 2 === 0).map((value, i) => value + ' → ' + values[2 * i + 1])
+    : [operation ? '연산' : '이웃한 수의 차', ...values.slice(1).map((value, i) => operation ?? signed(value - values[i]))];
+  return { terms, explanation: hint, options, answer, diagram };
 }

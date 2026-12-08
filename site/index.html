@@ -137,15 +137,17 @@
           <h2 id="solo-phase" tabindex="-1" aria-live="polite"></h2>
         </header>
         <div id="recall" hidden>
-          <p class="puzzle-hint" aria-live="polite"></p>
+          <ol class="recall-stages" aria-label="라운드 단계"><li>기억하기</li><li>고르기</li><li>결과</li></ol>
           <div class="recall-board" role="group" aria-label="기억할 위치"></div>
           <div class="puzzle-actions">
+            <p class="puzzle-hint" aria-live="polite"></p>
             <button class="primary recall-confirm" type="button" hidden>확인</button>
             <button class="primary puzzle-next" type="button" hidden>다음 문제</button>
           </div>
         </div>
         <div id="sequence" hidden>
           <ol class="sequence-row" aria-label="수열"></ol>
+          <div class="sequence-pattern" role="group" aria-label="수의 관계" hidden></div>
           <div class="sequence-options" role="group" aria-label="선택지"></div>
           <div class="sequence-review">
             <p class="sequence-feedback" role="status" hidden></p>
@@ -153,7 +155,14 @@
           </div>
         </div>
         <div id="deduction" hidden>
-          <ul class="deduction-clues" aria-label="단서"></ul>
+          <div class="deduction-clue-panel">
+            <ul class="deduction-clues" aria-label="단서"></ul>
+            <div class="deduction-clue-nav">
+              <button type="button" class="quiet deduction-prev-clue">이전 단서</button>
+              <output class="deduction-clue-count" aria-live="polite"></output>
+              <button type="button" class="quiet deduction-next-clue">다음 단서</button>
+            </div>
+          </div>
           <div class="deduction-slots" role="group" aria-label="앞에서부터 배치할 순서"></div>
           <div class="deduction-choices" role="group" aria-label="배치할 사람"></div>
           <p class="puzzle-feedback" role="status" hidden></p>
@@ -197,11 +206,9 @@
             <div class="maze-panel">
               <p class="maze-status" aria-live="polite"></p>
               <button class="quiet maze-reset" type="button">출발점으로</button>
+              <p class="puzzle-feedback" role="status" hidden></p>
+              <button class="primary puzzle-next" type="button" hidden>다음 문제</button>
             </div>
-          </div>
-          <div class="sequence-review">
-            <p class="puzzle-feedback" role="status" hidden></p>
-            <button class="primary puzzle-next" type="button" hidden>다음 문제</button>
           </div>
         </div>
         <div id="bid" hidden>

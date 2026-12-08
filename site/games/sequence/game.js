@@ -6,6 +6,7 @@ export function setupSequence(screen) {
   const title = screen.querySelector('#solo-phase');
   const row = root.querySelector('.sequence-row');
   const options = root.querySelector('.sequence-options');
+  const pattern = root.querySelector('.sequence-pattern');
   const feedback = root.querySelector('.sequence-feedback');
   const next = root.querySelector('.puzzle-next');
   const score = createScoreboard(screen, 'sequence', questionCount);
@@ -29,6 +30,7 @@ export function setupSequence(screen) {
     options.style.setProperty('--sequence-columns', question.options.length);
     renderTerms('?');
     feedback.hidden = true;
+    pattern.hidden = true;
     next.hidden = true;
     options.replaceChildren(...question.options.map(value => {
       const button = document.createElement('button');
@@ -51,9 +53,23 @@ export function setupSequence(screen) {
       if (Number(option.dataset.value) === question.answer) option.classList.add('hit');
       else if (option === button) option.classList.add('wrong');
     }
-    renderTerms(question.answer);
-    row.lastElementChild.classList.add('hit');
-    feedback.textContent = (correct ? '정답! ' : '정답은 ' + question.answer + '이에요. ') + question.explanation;
+    const end = row.lastElementChild;
+    end.textContent = question.answer;
+    end.classList.add('hit');
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const from = options.querySelector('.hit').getBoundingClientRect();
+      const to = end.getBoundingClientRect();
+      end.animate?.([{ transform: `translate(${from.x + (from.width - to.width)/2 - to.x}px, ${from.y - to.y}px) scale(.72)` },
+        { transform: 'none' }], { duration: 280, easing: 'ease-out' });
+    }
+    pattern.replaceChildren(...question.diagram.map((text, step) => {
+      const chip = document.createElement('span');
+      chip.textContent = text;
+      chip.style.setProperty('--sequence-delay', Math.min(step, 8) * 32 + 'ms');
+      return chip;
+    }));
+    pattern.hidden = false;
+    feedback.textContent = (correct ? '정답! ' : '고른 수는 ' + button.dataset.value + ', 정답은 ' + question.answer + '이에요. ') + question.explanation;
     feedback.hidden = false;
     next.textContent = index === questionCount - 1 ? '결과 보기' : '다음 문제';
     next.hidden = false;

@@ -5,40 +5,47 @@ const key = cells => [...cells].sort((a, b) => a - b).join(',');
 
 const moves = {
   leftRight: {
+    motion: ['scaleX(-1)'],
     icon: '↔', label: '좌우 반전', title: '좌우로 뒤집으면?',
     clue: '행은 그대로, 왼쪽과 오른쪽 열을 바꿔요.',
     map: (x, y, last) => [last - x, y]
   },
   topBottom: {
+    motion: ['scaleY(-1)'],
     icon: '↕', label: '상하 반전', title: '상하로 뒤집으면?',
     clue: '열은 그대로, 위쪽과 아래쪽 행을 바꿔요.',
     map: (x, y, last) => [x, last - y]
   },
   clockwise: {
+    motion: ['rotate(90deg)'],
     icon: '↻', label: '시계 방향 90°', title: '시계 방향으로 90° 돌리면?',
     clue: '도형의 위쪽이 오른쪽으로 가도록 돌려요.',
     map: (x, y, last) => [last - y, x],
     traps: ['counterclockwise']
   },
   counterclockwise: {
+    motion: ['rotate(-90deg)'],
     icon: '↺', label: '반시계 방향 90°', title: '반시계 방향으로 90° 돌리면?',
     clue: '도형의 위쪽이 왼쪽으로 가도록 돌려요.',
     map: (x, y, last) => [y, last - x],
     traps: ['clockwise']
   },
   halfTurn: {
+    motion: ['rotate(180deg)'],
     icon: '↻', label: '180° 회전', title: '180° 돌리면?',
     clue: '도형을 반 바퀴 돌리면 위아래와 좌우가 모두 바뀌어요.',
     map: (x, y, last) => [last - x, last - y],
     traps: ['clockwise', 'counterclockwise']
   },
   clockwiseFlip: {
+    motion: ['rotate(90deg)', 'scaleX(-1) rotate(90deg)'],
     icon: '↻ → ↔', label: '90° 회전 후 좌우 반전', title: '시계 방향으로 90° 돌린 뒤 좌우로 뒤집으면?',
     clue: '먼저 시계 방향으로 90° 돌린 다음, 왼쪽과 오른쪽을 바꿔요.',
     map: (x, y) => [y, x],
     traps: ['clockwise', 'leftRight']
   },
   counterclockwiseFlip: {
+    motion: ['rotate(-90deg)', 'scaleX(-1) rotate(-90deg)'],
     icon: '↺ → ↔', label: '90° 회전 후 좌우 반전', title: '반시계 방향으로 90° 돌린 뒤 좌우로 뒤집으면?',
     clue: '먼저 반시계 방향으로 90° 돌린 다음, 왼쪽과 오른쪽을 바꿔요.',
     map: (x, y, last) => [last - y, last - x],

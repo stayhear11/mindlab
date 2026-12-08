@@ -241,9 +241,9 @@
 }
 .territory-board .preview { background: #b4e2d2; border: 1px dashed #25705d; }
 .territory-board button:focus-visible { outline-offset: -3px; }
-.territory-board .just-claimed { animation: territory-claim .48s ease-out; }
+.territory-board .just-claimed { animation: territory-claim .48s ease-out var(--claim-delay, 0ms) both; }
 @keyframes territory-claim {
-  0% { filter: brightness(1.42) saturate(.6); }
+  0% { filter: brightness(1.62) saturate(.6); }
   100% { filter: none; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -270,6 +270,12 @@
   border-radius: 9px;
 }
 .territory-offer button[aria-pressed="true"] { border-color: #398370; background: var(--puzzle-soft); }
-.territory-offer i { background: #367c65; border-radius: 2px; }
+.territory-offer i { background: linear-gradient(140deg, #58a78b, #25674f); border-radius: 2px; box-shadow: inset 0 -1px #123f3280; }
 .territory-panel .duel-feedback { min-height: 2.7em; }
 #territory:has(.duel-replay:not([hidden])) .territory-actions { display: none; }
+@media (orientation: landscape) and (max-height: 375px) {
+  .territory-panel { gap: 5px; }
+  .territory-panel .duel-feedback { min-height: 2em; font-size: .8rem; }
+  .territory-offer button { --tile: 8px; min-height: 41px; padding-block: 3px; }
+  .territory-actions button { min-height: 38px; padding-block: 5px; }
+}

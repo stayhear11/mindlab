@@ -26,6 +26,8 @@ export function setupMaze(screen) {
   }
 
   function resetPosition() {
+    board.classList.remove('maze-arrived');
+    reset.hidden = false;
     current = maze.start;
     steps = 0;
     board.querySelectorAll('.maze-line').forEach(line => line.remove());
@@ -62,7 +64,7 @@ export function setupMaze(screen) {
     }
   });
 
-  function drawStep(from, to, trail) {
+  function drawStep(from, to, trail, delay = 0) {
     const direction = directions.find(dir => maze.passages[from][dir.name] === to);
     for (const [cell, edge] of [[from, direction.name], [to, direction.opposite]]) {
       const tile = board.children[cell];
@@ -70,6 +72,7 @@ export function setupMaze(screen) {
       if (tile.querySelector('.' + trail + '.line-' + edge)) continue;
       const line = document.createElement('span');
       line.className = 'maze-line ' + className;
+      line.style.setProperty('--maze-delay', delay + 'ms');
       line.setAttribute('aria-hidden', 'true');
       tile.append(line);
     }
@@ -89,10 +92,12 @@ export function setupMaze(screen) {
       feedback.hidden = false;
       if (!optimal) {
         for (const [index, cell] of maze.shortest.slice(1).entries()) {
-          drawStep(maze.shortest[index], cell, 'shortest-line');
+          drawStep(maze.shortest[index], cell, 'shortest-line', Math.min(index, 24) * 30);
         }
       }
       run.complete(optimal);
+      board.classList.add('maze-arrived');
+      reset.hidden = true;
     }
     paint();
     return true;

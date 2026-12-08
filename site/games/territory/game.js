@@ -42,6 +42,7 @@ export function setupTerritory(screen) {
       cell.classList.toggle('valid', allowed);
       cell.classList.toggle('preview', preview?.cells.includes(index) ?? false);
       cell.classList.toggle('just-claimed', placedCells.includes(index));
+      if (placedCells.includes(index)) cell.style.setProperty('--claim-delay', placedCells.indexOf(index) * 42 + 'ms');
       cell.disabled = phase !== 'player' || !allowed;
       cell.setAttribute('aria-label', `${Math.floor(index / side) + 1}행 ${index % side + 1}열${owner ? owner === 1 ? ', 내 땅' : ', AI 땅' : ''}`);
     });
@@ -90,7 +91,12 @@ export function setupTerritory(screen) {
   }
   rotate.addEventListener('click', () => {
     clock.update();
-    if (phase === 'player') selectTile(selection, (rotation + 1) % shapes[offer[selection]].length);
+    if (phase !== 'player') return;
+    selectTile(selection, (rotation + 1) % shapes[offer[selection]].length);
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      market.children[selection].animate?.([{ transform: 'rotate(-12deg) scale(.94)' }, { transform: 'none' }],
+        { duration: 210, easing: 'ease-out' });
+    }
   });
   confirm.addEventListener('click', () => {
     clock.update();
