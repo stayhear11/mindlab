@@ -234,15 +234,15 @@ for (const entry of games) {
   button.type = 'button';
   button.className = 'game-card';
   button.innerHTML = `
-    <span class="game-icon-stack">
-      <span class="game-icon catalog-art ${color}" aria-hidden="true">${catalogArt(english)}</span>
-      <span class="game-badges">
-        <span class="game-orientation ${orientation}">${orientation === 'landscape' ? '가로' : '세로'}</span>
-        ${versus ? '<span class="game-orientation game-versus" aria-label="AI와 대결">VS</span>' : ''}
-      </span>
-    </span>
+    <span class="game-icon catalog-art ${color}" aria-hidden="true">${catalogArt(english)}</span>
     <span class="card-text">
-      <span class="card-title"><strong>${name}</strong><small lang="en">${english}</small></span>
+      <span class="card-heading">
+        <span class="card-title"><strong>${name}</strong><small lang="en">${english}</small></span>
+        <span class="game-badges">
+          <span class="game-orientation ${orientation}">${orientation === 'landscape' ? '가로' : '세로'}</span>
+          ${versus ? '<span class="game-orientation game-versus" aria-label="AI와 대결">VS</span>' : ''}
+        </span>
+      </span>
       <span class="card-description">${description}</span>
     </span>`;
   button.addEventListener('click', () => openGame(entry, button));

@@ -181,9 +181,8 @@ body:not(.in-game) { background: #14121d; color: #f8f4ff; }
   transform: translateY(1px);
   box-shadow: inset 0 1px 0 #f2deff26, 0 1px 0 #080610;
 }
-.game-icon-stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
 .game-icon { display: grid; place-items: center; border-radius: 8px; }
-.game-badges { display: flex; gap: 3px; padding-inline: 5px; }
+.game-badges { display: flex; gap: 3px; }
 .game-orientation {
   padding: 2px 6px;
   border-radius: 5px;
@@ -202,9 +201,13 @@ body:not(.in-game) { background: #14121d; color: #f8f4ff; }
 .mint { background: #dcf4e7; color: #246747; }
 .peach { background: #fae7d8; color: #8e4d20; }
 .card-text { padding-inline: 5px; word-break: keep-all; overflow-wrap: anywhere; }
-.card-title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 5px; }
-.card-title strong { font-size: 1.05rem; }
-.card-title small { color: #d4c5df; font-size: .72rem; }
+.card-heading { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 5px; }
+.card-title { display: flex; align-items: baseline; gap: 5px; }
+.card-title strong { flex: none; font-size: 1.05rem; }
+.card-title small { color: #d4c5df; font-size: .72rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 420px) {
+  .card-title small { position: absolute; width: 1px; height: 1px; margin: -1px; clip-path: inset(50%); }
+}
 .card-description { display: block; margin-top: 3px; color: #e9dff2; font-size: .77rem; line-height: 1.35; }
 
 .in-game .site-header { display: none; }
