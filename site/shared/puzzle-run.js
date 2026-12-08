@@ -1,9 +1,9 @@
 import { createScoreboard } from './puzzle-score.js';
 
-export function shuffle(items) {
+export function shuffle(items, random = Math.random) {
   const result = [...items];
   for (let i = result.length - 1; i > 0; i--) {
-    const other = Math.floor(Math.random() * (i + 1));
+    const other = Math.floor(random() * (i + 1));
     [result[i], result[other]] = [result[other], result[i]];
   }
   return result;
