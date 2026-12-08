@@ -99,7 +99,7 @@ body:not(.in-game) { background: #14121d; color: #f8f4ff; }
   font-size: .85rem;
   font-weight: 850;
 }
-#featured-game span { margin-inline-start: 5px; }
+.hero-arrow { margin-inline-start: 5px; }
 .hero-art {
   position: relative;
   isolation: isolate;
@@ -117,6 +117,16 @@ body:not(.in-game) { background: #14121d; color: #f8f4ff; }
   background: repeating-radial-gradient(circle, transparent 0 18px, #ffc5e332 19px 20px, transparent 21px 26px);
 }
 .hero-art img { width: 62%; transform: translateX(-21%) rotate(-12deg); filter: drop-shadow(0 6px 7px #26152980); }
+.hero-game-icon {
+  display: grid;
+  place-items: center;
+  width: 63%;
+  aspect-ratio: 1;
+  border-radius: 22%;
+  box-shadow: 0 4px 0 #a88cb7, 0 8px 16px #26152980;
+  transform: rotate(-10deg);
+  font: 850 clamp(1.5rem, 6vw, 3.2rem)/1 system-ui, sans-serif;
+}
 .hero-bid-card {
   position: absolute;
   left: 49%;

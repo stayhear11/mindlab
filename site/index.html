@@ -30,16 +30,17 @@
   </header>
   <main>
     <div id="home">
-      <section class="hero">
+      <section class="hero" hidden>
         <div>
-          <p class="hero-label">AI 대결</p>
-          <h1>비드</h1>
-          <p>이 카드에 칩을 몇 개 걸까요?</p>
-          <button id="featured-game" type="button">비드 시작 <span aria-hidden="true">→</span></button>
+          <p class="hero-label"></p>
+          <h1></h1>
+          <p class="hero-description"></p>
+          <button id="featured-game" type="button"><span class="hero-button-label"></span><span class="hero-arrow" aria-hidden="true">→</span></button>
         </div>
         <div class="hero-art" aria-hidden="true">
           <span class="hero-bid-card">◆</span>
           <img src="./assets/bid-chip.webp" alt="">
+          <span class="hero-game-icon" hidden></span>
         </div>
       </section>
       <section class="catalog" aria-labelledby="catalog-title">

@@ -250,7 +250,33 @@ for (const entry of games) {
 }
 
 const featuredGame = select('featured-game');
-featuredGame.addEventListener('click', () => openGame(gameButtons.get('Bid').entry, featuredGame));
+const hero = home.querySelector('.hero');
+const featuredIcon = hero.querySelector('.hero-game-icon');
+const bidArt = hero.querySelectorAll('.hero-bid-card, .hero-art img');
+const featuredKey = 'mindlab:featured-game';
+let featuredEntry;
+
+function pickFeaturedGame() {
+  let previous = featuredEntry?.english;
+  if (!previous) {
+    try { previous = localStorage.getItem(featuredKey); } catch { /* The current session still tracks the last game. */ }
+  }
+  const candidates = games.filter(entry => entry.game && entry.english !== previous);
+  featuredEntry = candidates[Math.floor(Math.random() * candidates.length)];
+  const { english, name, intro, icon, color, versus } = featuredEntry;
+  try { localStorage.setItem(featuredKey, english); } catch { /* The card works without storage. */ }
+  hero.querySelector('.hero-label').textContent = versus ? 'AI 대결' : '혼자 풀기';
+  hero.querySelector('h1').textContent = name;
+  hero.querySelector('.hero-description').textContent = intro[0];
+  featuredGame.querySelector('.hero-button-label').textContent = name + ' 시작';
+  featuredIcon.textContent = icon;
+  featuredIcon.className = 'hero-game-icon ' + color;
+  featuredIcon.hidden = english === 'Bid';
+  bidArt.forEach(element => { element.hidden = english !== 'Bid'; });
+  hero.hidden = false;
+}
+
+featuredGame.addEventListener('click', () => openGame(featuredEntry, featuredGame));
 
 const gameFilters = home.querySelectorAll('[data-filter]');
 for (const filterButton of gameFilters) {
@@ -282,6 +308,7 @@ async function goBackFromGame({ focusCatalog = false } = {}) {
   screen.root.hidden = true;
   home.hidden = false;
   session = null;
+  pickFeaturedGame();
   const opener = focusCatalog || current.opener.hidden ? select('catalog-title') : current.opener;
   opener.focus();
   if (atGameEntry) history.back();
@@ -472,6 +499,9 @@ for (const replay of solo.querySelectorAll('#solo-replay, .duel-replay')) {
 // Installed Android PWAs can receive a close request before any history traversal.
 armCloseWatcher();
 window.addEventListener('pageshow', armCloseWatcher);
+window.addEventListener('pageshow', event => {
+  if (event.persisted && !home.hidden) pickFeaturedGame();
+});
 standalone.addEventListener('change', () => {
   if (isInstalled()) armCloseWatcher();
   else disarmCloseWatcher();
@@ -514,3 +544,4 @@ if (initialRoute?.game) {
   const entry = games.find(game => game.english.toLowerCase() === linkedGame);
   if (entry) openGame(entry, gameButtons.get(entry.english).button);
 }
+if (!home.hidden) pickFeaturedGame();
