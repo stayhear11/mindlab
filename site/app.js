@@ -88,11 +88,11 @@ const games = [
   },
   {
     name: '리콜', english: 'Recall', icon: '◉', description: '잠깐 빛난 칸의 위치 기억하기', color: 'yellow',
-    intro: ['빛이 꺼져도 자리는 기억해요', '격자에서 잠깐 빛나는 칸의 위치를 기억하세요. 불이 꺼지면 같은 칸을 순서에 상관없이 고르세요.', '표시된 개수만큼 선택하면 채점할 수 있어요. 빛난 칸을 모두 맞히면 1점을 얻습니다.'],
+    intro: ['빛이 꺼져도 자리는 기억해요', '격자에서 잠깐 빛나는 칸의 위치를 기억하세요. 불이 꺼지면 10초 안에 같은 칸을 순서에 상관없이 고르세요.', '확인을 누르거나 시간이 다 되면 선택한 칸을 채점해요. 빛난 칸을 모두 맞히면 1점을 얻습니다.'],
     screen: soloScreen, game: setupRecall(solo), orientation: 'portrait',
     help: [
-      '빛나는 칸의 위치를 기억하세요. 불이 꺼지면 같은 위치를 순서에 상관없이 선택하세요.',
-      '표시된 칸 수만큼 고르고 확인을 누르세요. 선택을 다시 누르면 취소할 수 있어요.',
+      '빛나는 칸의 위치를 기억하세요. 불이 꺼지면 10초 안에 같은 위치를 순서에 상관없이 선택하세요.',
+      '표시된 칸 수만큼 고르고 확인을 누르세요. 시간이 다 되면 그때까지 고른 칸을 채점해요.',
       '한 문제의 모든 위치를 맞히면 1점이에요. ' + shortRoundHelp
     ]
   },
@@ -195,9 +195,12 @@ function openGame(entry, opener, { fromHistory = false } = {}) {
   const current = {entry, opener, started: false, ready: false};
   session = current;
   if (screen === soloScreen) {
+    select('solo-results').hidden = true;
     solo.dataset.game = entry.english.toLowerCase();
     solo.dataset.orientation = orientation;
     select('solo-title').textContent = entry.name;
+    select('solo-result-title').textContent = entry.name + ' 완료';
+    select('solo-result-metric').textContent = entry.english === 'Focus' ? '완주 시간' : '맞힌 문제';
     select('solo-icon').textContent = entry.icon;
     screen.orientationTitle.textContent = orientation === 'portrait' ? '세로로 돌려 주세요' : '가로로 돌려 주세요';
   }
@@ -213,7 +216,10 @@ function openGame(entry, opener, { fromHistory = false } = {}) {
     screen.orientationNotice.hidden = ready;
     game.setPlayable?.(ready);
     syncGameHelp();
-    const target = ready ? (current.started ? screen.phase : screen.picker.children[1]) : screen.orientationTitle;
+    const playTarget = screen === soloScreen && !select('solo-results').hidden
+      ? select('solo-choose-level')
+      : screen.phase;
+    const target = ready ? (current.started ? playTarget : screen.picker.children[1]) : screen.orientationTitle;
     if (!dialog.open && !current.countdown) target.focus({ preventScroll: true });
   });
 }
@@ -257,7 +263,7 @@ for (const filterButton of gameFilters) {
   });
 }
 
-async function goBackFromGame() {
+async function goBackFromGame({ focusCatalog = false } = {}) {
   if (!session || dialog.open) return;
   const current = session;
   const {game, screen} = current.entry;
@@ -276,7 +282,7 @@ async function goBackFromGame() {
   screen.root.hidden = true;
   home.hidden = false;
   session = null;
-  const opener = current.opener.hidden ? select('catalog-title') : current.opener;
+  const opener = focusCatalog || current.opener.hidden ? select('catalog-title') : current.opener;
   opener.focus();
   if (atGameEntry) history.back();
   else applyPwaUpdate();
@@ -419,6 +425,7 @@ function begin(level) {
   screen.layout.hidden = true;
   select('solo-countdown-level').textContent = level;
   select('solo-difficulty').textContent = level;
+  select('solo-result-level').textContent = level;
   session.countdown = {remaining: countdownTime, since: null};
   syncGameHelp();
   syncCountdown();
@@ -444,6 +451,19 @@ for (const screen of [equalScreen, soloScreen]) {
     popup(name + ' 게임 방법', help.join('\n\n'));
   });
 }
+
+select('solo-choose-level').addEventListener('click', () => {
+  if (!session?.ready || select('solo-results').hidden || session.entry.screen !== soloScreen) return;
+  session.entry.game.stop();
+  select('solo-results').hidden = true;
+  session.started = false;
+  soloScreen.layout.hidden = true;
+  soloScreen.startScreen.hidden = false;
+  syncGameHelp();
+  window.scrollTo(0, 0);
+  soloScreen.picker.querySelector('button')?.focus({ preventScroll: true });
+});
+select('solo-other-games').addEventListener('click', () => goBackFromGame({ focusCatalog: true }));
 
 for (const replay of solo.querySelectorAll('#solo-replay, .duel-replay')) {
   replay.addEventListener('click', () => begin(session.level));

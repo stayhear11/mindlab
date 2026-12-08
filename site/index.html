@@ -288,11 +288,26 @@
             <button class="primary duel-replay" type="button" hidden>다시 대결</button>
           </div>
         </div>
-        <div id="solo-results" class="puzzle-results" hidden>
-          <p id="solo-summary"></p>
-          <p id="solo-best"></p>
-          <button id="solo-replay" class="primary" type="button">다시 시작</button>
-        </div>
+        <section id="solo-results" class="puzzle-results" aria-labelledby="solo-result-title" hidden>
+          <div class="result-hero">
+            <div class="result-heading">
+              <p id="solo-result-level" class="result-level"></p>
+              <h2 id="solo-result-title"></h2>
+              <p id="solo-record-badge" class="result-record" hidden>새 최고 기록</p>
+            </div>
+            <div class="result-score">
+              <p id="solo-result-metric">맞힌 문제</p>
+              <p id="solo-summary"></p>
+              <progress id="solo-result-progress" aria-label="정답 비율"></progress>
+            </div>
+          </div>
+          <div class="result-best"><span>난이도 최고 기록</span><strong id="solo-best"></strong></div>
+          <div class="result-actions">
+            <button id="solo-choose-level" class="primary" type="button">난이도 선택</button>
+            <button id="solo-replay" class="quiet" type="button">같은 난이도 다시</button>
+            <button id="solo-other-games" class="quiet" type="button">다른 게임</button>
+          </div>
+        </section>
       </div>
     </section>
   </main>

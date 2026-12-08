@@ -7,11 +7,13 @@ const rounds = [
   [6, 9, 3800], [6, 10, 4000]
 ];
 const hardCounts = [5, 5, 7, 8, 9, 9, 10, 11, 12, 13];
+const selectionTime = 10_000;
 const resultTime = 2000;
 
 export function setupRecall(screen) {
   const root = screen.querySelector('#recall');
   const title = screen.querySelector('#solo-phase');
+  const clock = screen.querySelector('#solo-clock');
   const board = root.querySelector('.recall-board');
   const hint = root.querySelector('.puzzle-hint');
   const confirm = root.querySelector('.recall-confirm');
@@ -41,21 +43,32 @@ export function setupRecall(screen) {
 
   function tick() {
     clearTimeout(timer);
-    if (phase !== 'preview' && phase !== 'feedback') return;
+    if (phase !== 'preview' && phase !== 'select' && phase !== 'feedback') return;
     const now = performance.now();
     if (stageStarted !== null) remaining = Math.max(0, remaining - (now - stageStarted));
     stageStarted = null;
+    if (phase === 'select') {
+      const seconds = Math.ceil(remaining / 1000);
+      clock.value = seconds + '초';
+      clock.classList.toggle('urgent', seconds <= 5);
+    }
     if (!playable || paused || document.hidden) return;
     if (remaining > 0) {
       stageStarted = now;
-      timer = setTimeout(tick, remaining);
+      timer = setTimeout(tick, phase === 'select' ? remaining % 1000 || 1000 : remaining);
       return;
     }
     if (phase === 'feedback') {
       advance();
       return;
     }
+    if (phase === 'select') {
+      gradeSelection();
+      return;
+    }
     phase = 'select';
+    remaining = selectionTime;
+    clock.hidden = false;
     showStage(1);
     title.textContent = '같은 위치를 고르세요';
     for (const tile of board.children) {
@@ -65,6 +78,7 @@ export function setupRecall(screen) {
     }
     confirm.hidden = false;
     renderSelection();
+    tick();
   }
 
   function showRound() {
@@ -79,6 +93,7 @@ export function setupRecall(screen) {
     selected = new Set();
     required = count;
     phase = 'preview';
+    clock.hidden = true;
     showStage(0);
     remaining = duration;
     stageStarted = null;
@@ -101,9 +116,15 @@ export function setupRecall(screen) {
     tick();
   }
 
+  function acceptingInput() {
+    if (phase !== 'select' || !playable || paused || document.hidden) return false;
+    tick();
+    return phase === 'select';
+  }
+
   board.addEventListener('click', event => {
     const tile = event.target.closest('button');
-    if (phase !== 'select' || !playable || paused || !tile) return;
+    if (!tile || !acceptingInput()) return;
     const index = Number(tile.dataset.position);
     if (selected.has(index)) selected.delete(index);
     else if (selected.size < required) selected.add(index);
@@ -111,8 +132,12 @@ export function setupRecall(screen) {
   });
 
   confirm.addEventListener('click', () => {
-    if (phase !== 'select' || !playable || paused || selected.size !== required) return;
+    if (acceptingInput() && selected.size === required) gradeSelection();
+  });
+
+  function gradeSelection() {
     phase = 'feedback';
+    clock.hidden = true;
     showStage(2);
     let hits = 0;
     for (const [index, tile] of [...board.children].entries()) {
@@ -141,7 +166,7 @@ export function setupRecall(screen) {
     remaining = resultTime;
     stageStarted = null;
     tick();
-  });
+  }
 
   function advance() {
     if (++round < roundCount) {
@@ -166,7 +191,13 @@ export function setupRecall(screen) {
       round = 0;
       showRound();
     },
-    stop() { clearTimeout(timer); paused = false; phase = 'idle'; root.hidden = true; },
+    stop() {
+      clearTimeout(timer);
+      paused = false;
+      phase = 'idle';
+      clock.hidden = true;
+      root.hidden = true;
+    },
     active() { return phase !== 'idle' && phase !== 'finished'; },
     setPlayable(ready) { playable = ready; tick(); },
     setPaused(value) { paused = value; tick(); }

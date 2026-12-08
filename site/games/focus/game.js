@@ -23,6 +23,7 @@ export function setupFocus(screen) {
   const results = screen.querySelector('#solo-results');
   const summary = screen.querySelector('#solo-summary');
   const bestLabel = screen.querySelector('#solo-best');
+  const recordBadge = screen.querySelector('#solo-record-badge');
   const replay = screen.querySelector('#solo-replay');
 
   const bestTimes = new Map();
@@ -84,10 +85,11 @@ export function setupFocus(screen) {
       if (saved !== null && Number.isSafeInteger(value) && value >= 0) best = Math.min(best, value);
       if (duration < best) localStorage.setItem(key, String(duration));
     } catch { /* Keep the session best when storage is unavailable. */ }
+    recordBadge.hidden = duration >= best;
     best = Math.min(best, duration);
     bestTimes.set(key, best);
-    summary.textContent = '완주 시간 ' + formatTime(duration);
-    bestLabel.textContent = '최고 기록 ' + formatTime(best);
+    summary.textContent = formatTime(duration);
+    bestLabel.textContent = formatTime(best);
     results.hidden = false;
     results.append(toast);
     replay.focus({ preventScroll: true });

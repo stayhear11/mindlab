@@ -4,6 +4,8 @@ export function createScoreboard(screen, gameId, rounds) {
   const results = screen.querySelector('#solo-results');
   const summary = screen.querySelector('#solo-summary');
   const bestLabel = screen.querySelector('#solo-best');
+  const resultProgress = screen.querySelector('#solo-result-progress');
+  const recordBadge = screen.querySelector('#solo-record-badge');
   const prefix = 'mindlab:' + gameId + ':best';
   let key = prefix;
   let score = 0, total;
@@ -33,14 +35,18 @@ export function createScoreboard(screen, gameId, rounds) {
     showRound(number) { progress.textContent = number + ' / ' + total; },
     award() { scoreLabel.textContent = ++score + '점'; },
     finish() {
-      summary.textContent = '총 ' + total + '문제 중 ' + score + '문제 정답';
+      summary.textContent = score + ' / ' + total;
+      resultProgress.max = total;
+      resultProgress.value = score;
       loadBest();
-      if (score > best) {
+      const improved = score > best;
+      if (improved) {
         best = score;
         try { localStorage.setItem(key, String(best)); } catch { /* Keep the session best in memory. */ }
       }
       bestByLevel.set(key, best);
-      bestLabel.textContent = '최고 기록 ' + best + ' / ' + total;
+      bestLabel.textContent = best + ' / ' + total;
+      recordBadge.hidden = !improved;
       results.hidden = false;
     }
   };
