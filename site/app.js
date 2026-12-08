@@ -269,7 +269,7 @@ function pickFeaturedGame() {
   hero.querySelector('.hero-label').textContent = versus ? 'AI 대결' : '혼자 풀기';
   hero.querySelector('h1').textContent = name;
   hero.querySelector('.hero-description').textContent = intro[0];
-  featuredGame.querySelector('.hero-button-label').textContent = name + ' 시작';
+  featuredGame.textContent = name + ' 시작';
   featuredIcon.textContent = icon;
   featuredIcon.className = 'hero-game-icon ' + color;
   featuredIcon.hidden = english === 'Bid';

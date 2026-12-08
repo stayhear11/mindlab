@@ -140,9 +140,6 @@
 }
 .bid-history-panel { border: 1px solid var(--puzzle-edge); border-radius: 12px; overflow: hidden; }
 .bid-history-panel summary {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
   padding: 10px 12px;
   background: var(--puzzle-soft);
   color: var(--puzzle-ink);
@@ -150,17 +147,6 @@
   font-weight: 800;
   cursor: pointer;
 }
-.bid-history-panel summary::-webkit-details-marker { display: none; }
-.bid-history-panel summary::after {
-  content: '';
-  width: 7px;
-  height: 7px;
-  margin-right: 3px;
-  border-right: 2px solid;
-  border-bottom: 2px solid;
-  transform: rotate(45deg) translateY(-2px);
-}
-.bid-history-panel[open] summary::after { transform: rotate(225deg) translateY(-2px); }
 .bid-history {
   width: 100%;
   border-collapse: collapse;

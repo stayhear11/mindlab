@@ -99,7 +99,6 @@ body:not(.in-game) { background: #14121d; color: #f8f4ff; }
   font-size: .85rem;
   font-weight: 850;
 }
-.hero-arrow { margin-inline-start: 5px; }
 .hero-art {
   position: relative;
   isolation: isolate;
@@ -490,6 +489,11 @@ body:not(.in-game) { background: #14121d; color: #f8f4ff; }
 #equal-legend { margin: 7px 0 0; }
 #equal .history summary { color: #462e76; cursor: pointer; font-size: .82rem; font-weight: 800; }
 #equal .history[open] summary { margin-bottom: 9px; }
+.record-toggle { display: flex; justify-content: space-between; align-items: center; gap: 6px; list-style: none; }
+.record-toggle::-webkit-details-marker { display: none; }
+.record-toggle > span { font-size: .72rem; font-weight: 700; white-space: nowrap; }
+.record-collapse, details[open] > .record-toggle .record-expand { display: none; }
+details[open] > .record-toggle .record-collapse { display: inline; }
 #equal .score-row .tile { position: relative; }
 #equal .score-row .tile:is(.correct, .present, .absent)::after {
   position: absolute;

@@ -24,7 +24,7 @@
     <div class="site-header-inner">
       <a class="brand" href="./"><img src="./assets/tiles-192.png" width="38" height="38" alt=""> 마인드랩</a>
       <div class="header-actions">
-        <button id="install" class="install">↓ 앱 설치</button>
+        <button id="install" class="install">앱 설치</button>
         <small id="version" class="site-version"></small>
       </div>
     </div>
@@ -36,7 +36,7 @@
           <p class="hero-label"></p>
           <h1></h1>
           <p class="hero-description"></p>
-          <button id="featured-game" type="button"><span class="hero-button-label"></span><span class="hero-arrow" aria-hidden="true">→</span></button>
+          <button id="featured-game" type="button"></button>
         </div>
         <div class="hero-art" aria-hidden="true">
           <span class="hero-bid-card">◆</span>
@@ -108,7 +108,7 @@
           </section>
           <div id="equal-legend" class="legend" aria-label="채점 표시" hidden><span>✓ 자리 일치</span><span>• 기호 일치</span><span>× 없음</span></div>
           <details id="history" class="history" hidden>
-            <summary>라운드 기록</summary>
+            <summary class="record-toggle">라운드 기록 <span aria-hidden="true"><span class="record-expand">펼치기</span><span class="record-collapse">접기</span></span></summary>
             <div id="rounds"></div>
           </details>
         </aside>
@@ -269,7 +269,7 @@
           <p class="duel-feedback" role="status" hidden></p>
           <button class="primary duel-replay" type="button" hidden>다시 대결</button>
           <details class="bid-history-panel">
-            <summary>입찰 기록</summary>
+            <summary class="record-toggle">입찰 기록 <span aria-hidden="true"><span class="record-expand">펼치기</span><span class="record-collapse">접기</span></span></summary>
             <table class="bid-history" aria-label="입찰 기록">
               <thead><tr><th scope="col">판</th><th scope="col">카드</th><th scope="col">나</th><th scope="col">AI</th><th scope="col">획득</th></tr></thead>
               <tbody class="bid-record"></tbody>
