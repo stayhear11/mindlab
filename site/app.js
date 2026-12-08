@@ -220,20 +220,36 @@ const gameButtons = new Map();
 for (const entry of games) {
   const {name, english, icon, description, color, orientation, versus} = entry;
   const button = document.createElement('button');
+  button.type = 'button';
   button.className = 'game-card';
   button.innerHTML = `
     <span class="game-icon-stack">
-      <span class="game-icon ${color}" aria-hidden="true">${icon}</span>
+      <span class="game-icon ${color}" aria-hidden="true">${english === 'Bid'
+        ? '<img src="./assets/bid-chip.webp" alt="">'
+        : icon}</span>
       <span class="game-badges">
         <span class="game-orientation ${orientation}">${orientation === 'landscape' ? '가로' : '세로'}</span>
         ${versus ? '<span class="game-orientation game-versus" aria-label="AI와 대결">VS</span>' : ''}
       </span>
     </span>
-    <span class="card-text"><strong>${name}</strong><small>${english}</small><span>${description}</span></span>
-    <span class="chevron" aria-hidden="true"></span>`;
+    <span class="card-text"><strong>${name}</strong><span>${description}</span></span>`;
   button.addEventListener('click', () => openGame(entry, button));
   gameButtons.set(english, { entry, button });
   select('games').append(button);
+}
+
+const featuredGame = select('featured-game');
+featuredGame.addEventListener('click', () => openGame(gameButtons.get('Bid').entry, featuredGame));
+
+const gameFilters = home.querySelectorAll('[data-filter]');
+for (const filterButton of gameFilters) {
+  filterButton.addEventListener('click', () => {
+    const filter = filterButton.dataset.filter;
+    for (const option of gameFilters) option.setAttribute('aria-pressed', String(option === filterButton));
+    for (const { entry, button } of gameButtons.values()) {
+      button.hidden = filter !== 'all' && Boolean(entry.versus) !== (filter === 'versus');
+    }
+  });
 }
 
 async function goBackFromGame() {
@@ -255,7 +271,8 @@ async function goBackFromGame() {
   screen.root.hidden = true;
   home.hidden = false;
   session = null;
-  current.opener.focus();
+  const opener = current.opener.hidden ? select('catalog-title') : current.opener;
+  opener.focus();
   if (atGameEntry) history.back();
   else applyPwaUpdate();
 }

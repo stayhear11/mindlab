@@ -29,17 +29,23 @@
     <div id="home">
       <section class="hero">
         <div>
-          <h1>생각을<br>플레이하다<span>.</span></h1>
-          <p>아홉 가지 두뇌 게임, 마인드랩</p>
+          <p class="hero-label">AI 대결</p>
+          <h1>비드</h1>
+          <p>이 카드에 칩을 몇 개 걸까요?</p>
+          <button id="featured-game" type="button">비드 시작 <span aria-hidden="true">→</span></button>
         </div>
         <div class="hero-art" aria-hidden="true">
-          <i></i><i></i><i></i>
-          <span class="art-add">+</span><span class="art-equal">=</span>
-          <span class="art-times">×</span><span class="art-divide">÷</span>
+          <span class="hero-bid-card">◆</span>
+          <img src="./assets/bid-chip.webp" alt="">
         </div>
       </section>
       <section class="catalog" aria-labelledby="catalog-title">
-        <h2 id="catalog-title" tabindex="-1">게임 목록</h2>
+        <h2 id="catalog-title" tabindex="-1">게임 탐색</h2>
+        <div class="game-filters" role="group" aria-label="게임 방식">
+          <button type="button" data-filter="all" aria-pressed="true">전체</button>
+          <button type="button" data-filter="solo" aria-pressed="false">혼자 풀기</button>
+          <button type="button" data-filter="versus" aria-pressed="false">VS</button>
+        </div>
         <div class="game-grid" id="games"></div>
       </section>
     </div>
